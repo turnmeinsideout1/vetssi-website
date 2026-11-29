@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site";
 import Link from "next/link";
 import { ExternalLink, AlertCircle, ClipboardCheck } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
@@ -15,12 +16,12 @@ export const metadata: Metadata = {
   title: "Surveillance Framework",
   description:
     "Active vs. passive SSI surveillance, the 30-day timeline (Day 0 → Day 10–14 → Week 4 → Day 30), surveillance terms, and the 'surveillance effect.' Based on the 2026 AJVR expert consensus.",
-  alternates: { canonical: "https://vetssi.com/ssi-definitions/surveillance" },
+  alternates: { canonical: `${SITE_URL}/ssi-definitions/surveillance` },
   openGraph: {
     title: "Surveillance Framework | VETSSI",
     description:
       "Active vs. passive SSI surveillance, the 30-day timeline, and the surveillance effect.",
-    url: "https://vetssi.com/ssi-definitions/surveillance",
+    url: `${SITE_URL}/ssi-definitions/surveillance`,
     type: "article",
   },
 };

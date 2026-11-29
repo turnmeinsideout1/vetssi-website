@@ -3,40 +3,24 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { Menu, X, Search } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
-// The three chronological stages sit under one Prevention Pathway tab, and
-// Measure & Improve stays beside it rather than inside it — it is the feedback
-// loop around the pathway, not its final phase. This mirrors PathwayDiagram,
-// which draws it as a band enclosing the other three.
 const primaryNav = [
-  { href: "/mosaic", label: "The Mosaic" },
-  {
-    href: "/pathway",
-    label: "Prevention Pathway",
-    // Active for the hub and for the three chronological stages, but not for
-    // the loop, which has its own tab below.
-    isActive: (path: string) =>
-      path === "/pathway" ||
-      path.startsWith("/pathway/before-surgery") ||
-      path.startsWith("/pathway/during-surgery") ||
-      path.startsWith("/pathway/after-surgery") ||
-      path === "/protocols" ||
-      path.startsWith("/protocols/"),
-  },
-  { href: "/pathway/measure-improve", label: "Measure & Improve" },
+  { href: "/checklist", label: "Checklist" },
+  { href: "/procedures", label: "Procedures" },
   { href: "/ssi-definitions", label: "SSI Definitions" },
   { href: "/about", label: "About VetSSI" },
 ];
 
-/** Reachable from within the architecture, not competing for primary nav space. */
+/** Shown in the mobile drawer: direct routes to each sheet and the retained tools. */
 const secondaryNav = [
-  { href: "/protocols", label: "All 12 protocols" },
-  { href: "/pathway/before-surgery", label: "Before Surgery" },
-  { href: "/pathway/during-surgery", label: "During Surgery" },
-  { href: "/pathway/after-surgery", label: "After Surgery" },
-  { href: "/roles", label: "By role" },
-  { href: "/resources", label: "Resources" },
+  { href: "/procedures/instrument-cleaning-sterilization", label: "01 · Instrument Cleaning & Sterilization" },
+  { href: "/procedures/patient-preparation", label: "02 · Patient Preparation" },
+  { href: "/procedures/surgical-team-preparation", label: "03 · Surgical Team Preparation" },
+  { href: "/procedures/intraoperative-measures", label: "04 · Intraoperative Measures" },
+  { href: "/procedures/postoperative-measures", label: "05 · Postoperative Measures" },
+  { href: "/ssi-definitions/wound-classification", label: "Wound Classification" },
+  { href: "/ssi-definitions/surveillance", label: "Surveillance" },
 ];
 
 export default function SiteHeader() {
@@ -60,7 +44,6 @@ export default function SiteHeader() {
   }, [mobileOpen]);
 
   const isActive = (link: (typeof primaryNav)[number]) => {
-    if (link.isActive) return link.isActive(pathname);
     return pathname === link.href || pathname.startsWith(link.href + "/");
   };
 
@@ -96,25 +79,9 @@ export default function SiteHeader() {
                   </li>
                 );
               })}
-              <li>
-                <Link
-                  href="/search"
-                  aria-label="Search"
-                  className="flex items-center text-text-muted hover:text-navy transition-colors"
-                >
-                  <Search size={17} aria-hidden="true" />
-                </Link>
-              </li>
             </ul>
 
             <div className="flex items-center gap-1 lg:hidden">
-              <Link
-                href="/search"
-                aria-label="Search"
-                className="p-2 text-navy"
-              >
-                <Search size={20} aria-hidden="true" />
-              </Link>
               <button
                 ref={closeButtonRef}
                 type="button"

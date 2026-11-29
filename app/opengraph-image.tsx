@@ -72,7 +72,7 @@ export default function OgImage() {
               lineHeight: 1.4,
             }}
           >
-            Evidence-based protocols for the entire perioperative team
+            Practical procedures and checklists for veterinary surgical teams
           </div>
         </div>
         {/* Bottom label */}
@@ -86,7 +86,7 @@ export default function OgImage() {
             letterSpacing: "0.08em",
           }}
         >
-          vetssi.com
+          vetssi.org
         </div>
       </div>
     ),

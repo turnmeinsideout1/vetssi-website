@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { SITE_URL } from "@/lib/site";
 import Script from "next/script";
 import type { Metadata } from "next";
 import { coreDefinitions, getDefinitionBySlug, SOURCE } from "@/data/ssi-definitions";
@@ -15,7 +16,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const def = getDefinitionBySlug(params.slug);
   if (!def) return {};
-  const url = `https://vetssi.com/ssi-definitions/core/${def.slug}`;
+  const url = `${SITE_URL}/ssi-definitions/core/${def.slug}`;
   const description = def.tagline;
   return {
     title: def.title,
@@ -43,10 +44,10 @@ export default function CoreDefinitionPage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "https://vetssi.com" },
-      { "@type": "ListItem", position: 2, name: "SSI Definitions", item: "https://vetssi.com/ssi-definitions" },
-      { "@type": "ListItem", position: 3, name: "Core Definitions", item: "https://vetssi.com/ssi-definitions/core" },
-      { "@type": "ListItem", position: 4, name: def.title, item: `https://vetssi.com/ssi-definitions/core/${def.slug}` },
+      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}` },
+      { "@type": "ListItem", position: 2, name: "SSI Definitions", item: `${SITE_URL}/ssi-definitions` },
+      { "@type": "ListItem", position: 3, name: "Core Definitions", item: `${SITE_URL}/ssi-definitions/core` },
+      { "@type": "ListItem", position: 4, name: def.title, item: `${SITE_URL}/ssi-definitions/core/${def.slug}` },
     ],
   };
 
@@ -55,11 +56,11 @@ export default function CoreDefinitionPage({ params }: Props) {
     "@type": "DefinedTerm",
     name: def.title,
     description: def.tagline,
-    url: `https://vetssi.com/ssi-definitions/core/${def.slug}`,
+    url: `${SITE_URL}/ssi-definitions/core/${def.slug}`,
     inDefinedTermSet: {
       "@type": "DefinedTermSet",
       name: "VETSSI SSI Definitions Framework",
-      url: "https://vetssi.com/ssi-definitions",
+      url: `${SITE_URL}/ssi-definitions`,
     },
     isBasedOn: {
       "@type": "ScholarlyArticle",

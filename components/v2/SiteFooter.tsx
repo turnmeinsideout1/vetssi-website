@@ -1,25 +1,34 @@
 import Link from "next/link";
-import { stages } from "@/content/stages";
 
-const exploreLinks = [
-  { href: "/mosaic", label: "The Mosaic" },
-  { href: "/pathway", label: "The prevention pathway" },
-  { href: "/protocols", label: "All 12 protocols" },
-  { href: "/roles", label: "Responsibilities by role" },
-  { href: "/search", label: "Search" },
+const practiceLinks = [
+  { href: "/checklist", label: "Surgical Safety Checklist" },
+  { href: "/procedures", label: "Procedures" },
 ];
 
-const resourceLinks = [
-  { href: "/resources", label: "Resources" },
-  { href: "/ssi-definitions", label: "SSI Definitions Framework" },
-  { href: "/resources/glossary", label: "Glossary" },
-  { href: "/resources/references", label: "Reference library" },
+const terminologyLinks = [
+  { href: "/ssi-definitions", label: "SSI Definitions" },
+  { href: "/ssi-definitions/wound-classification", label: "Wound Classification" },
+  { href: "/ssi-definitions/surveillance", label: "Surveillance" },
 ];
 
-const aboutLinks = [
-  { href: "/about", label: "About VetSSI" },
-  { href: "/contributors", label: "Contributors" },
-];
+const aboutLinks = [{ href: "/about", label: "About VetSSI" }];
+
+function LinkColumn({ title, links }: { title: string; links: { href: string; label: string }[] }) {
+  return (
+    <div>
+      <h2 className="eyebrow text-white/40 mb-4 font-sans">{title}</h2>
+      <ul className="flex flex-col gap-2.5">
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link href={link.href} className="text-sm text-white/70 hover:text-white transition-colors">
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export default function SiteFooter() {
   return (
@@ -27,80 +36,31 @@ export default function SiteFooter() {
       <div className="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-12">
           <div className="col-span-2 md:col-span-1">
-            <div
-              className="font-serif text-2xl font-semibold mb-3"
-              style={{ letterSpacing: "0.18em" }}
-            >
+            <div className="font-serif text-2xl font-semibold mb-3" style={{ letterSpacing: "0.18em" }}>
               VETSSI
             </div>
             <p className="text-sm text-white/60 leading-relaxed max-w-xs">
-              An independent educational resource for translating surgical site
-              infection prevention evidence into consistent everyday practice.
+              Practical procedures and checklists for surgical site infection
+              prevention in veterinary surgery.
             </p>
           </div>
-
-          <div>
-            <h2 className="eyebrow text-white/40 mb-4 font-sans">Pathway</h2>
-            <ul className="flex flex-col gap-2.5">
-              {stages.map((stage) => (
-                <li key={stage.slug}>
-                  <Link
-                    href={`/pathway/${stage.slug}`}
-                    className="text-sm text-white/70 hover:text-white transition-colors"
-                  >
-                    {stage.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h2 className="eyebrow text-white/40 mb-4 font-sans">Explore</h2>
-            <ul className="flex flex-col gap-2.5">
-              {exploreLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-white/70 hover:text-white transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div>
-            <h2 className="eyebrow text-white/40 mb-4 font-sans">Reference</h2>
-            <ul className="flex flex-col gap-2.5">
-              {resourceLinks.concat(aboutLinks).map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-white/70 hover:text-white transition-colors"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <LinkColumn title="Practice" links={practiceLinks} />
+          <LinkColumn title="Terminology" links={terminologyLinks} />
+          <LinkColumn title="About" links={aboutLinks} />
         </div>
 
         <div className="border-t border-white/10 pt-8 space-y-4">
-          {/* Scoped deliberately. The twelve protocols are draft; the SSI
-              Definitions Framework is not — it derives from a published
-              international consensus. A blanket "everything is draft" line
-              would understate the one part of this site that is settled. */}
+          {/* Scoped deliberately: the sheets are draft; the SSI Definitions
+              derive from a published consensus. */}
           <div className="max-w-3xl space-y-2">
             <p className="text-sm text-[#F0C98A] leading-relaxed">
-              The twelve prevention protocols are under expert review and should
-              not yet be treated as finalized guidelines.
+              The procedure sheets and the surgical safety checklist are drafts
+              pending clinical approval and should not yet be treated as
+              finalized clinical procedures.
             </p>
             <p className="text-sm text-white/60 leading-relaxed">
-              The SSI Definitions Framework is derived from a published
-              international expert consensus and is attributed to it throughout.
+              The SSI Definitions are derived from a published international
+              expert consensus and are attributed to it throughout.
             </p>
           </div>
           <div className="flex flex-col md:flex-row justify-between gap-4">
@@ -108,12 +68,10 @@ export default function SiteFooter() {
               This resource provides educational content for veterinary
               professionals. It does not replace patient-specific clinical
               judgment, and it does not override applicable regulatory
-              requirements or a hospital&rsquo;s own protocols. VetSSI is
-              independent and is not affiliated with any commercial entity.
+              requirements or a hospital&rsquo;s own protocols. VetSSI is a
+              noncommercial initiative and does not promote commercial products.
             </p>
-            <p className="text-xs text-white/30 whitespace-nowrap">
-              © {new Date().getFullYear()} VetSSI
-            </p>
+            <p className="text-xs text-white/30 whitespace-nowrap">© {new Date().getFullYear()} VetSSI</p>
           </div>
         </div>
       </div>

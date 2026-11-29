@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site";
 import Link from "next/link";
 import { ArrowRight, Layers, ClipboardCheck, Activity, GitBranch, ExternalLink } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
@@ -9,12 +10,12 @@ export const metadata: Metadata = {
   title: "SSI Definitions Framework",
   description:
     "Standardized veterinary terminology for classifying, monitoring, and preventing surgical site infections. Based on the 2026 AJVR expert consensus on veterinary SSI definitions.",
-  alternates: { canonical: "https://vetssi.com/ssi-definitions" },
+  alternates: { canonical: `${SITE_URL}/ssi-definitions` },
   openGraph: {
     title: "SSI Definitions Framework | VETSSI",
     description:
       "Standardized veterinary terminology for classifying, monitoring, and preventing surgical site infections.",
-    url: "https://vetssi.com/ssi-definitions",
+    url: `${SITE_URL}/ssi-definitions`,
     type: "article",
   },
 };
@@ -42,10 +43,10 @@ const entryCards = [
     icon: Activity,
   },
   {
-    href: "/mosaic",
-    title: "The Mosaic of SSI Prevention",
-    body: "The areas of surgical care through which infection reaches the surgical site — the system these definitions describe and that the twelve protocols act on. Cross-linked from every Core Definition.",
-    cta: "Open the Mosaic",
+    href: "/procedures",
+    title: "Procedures",
+    body: "Five procedure sheets covering instrument processing, patient and team preparation, intraoperative and postoperative measures. Cross-linked from every Core Definition.",
+    cta: "Open the procedures",
     icon: GitBranch,
   },
 ];
@@ -127,7 +128,7 @@ export default function SsiDefinitionsLandingPage() {
       <section className="bg-white border-b border-warm-gray">
         <div className="max-w-3xl mx-auto px-6 lg:px-8 py-14">
           <p className="text-base text-text-primary leading-relaxed">
-            Reliable SSI prevention begins with a shared language. This framework translates expert consensus terminology into clinically usable definitions — linked to contamination pathways, protocols, surgical workflows, surveillance systems, and team responsibilities.
+            Reliable SSI prevention begins with a shared language. This framework translates expert consensus terminology into clinically usable definitions — linked to procedure sheets, surveillance systems, and team responsibilities.
           </p>
           <p className="nav-link text-steel mt-6">
             Based on the{" "}

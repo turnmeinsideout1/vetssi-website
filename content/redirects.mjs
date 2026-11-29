@@ -1,154 +1,152 @@
-// Migration map: VetSSI V1 routes -> V2 routes.
+// Route map for retired VetSSI routes -> the VetSSI.org structure.
 //
-// V1 presented 47 topics as standalone protocols. Almost all of them are
-// practices inside one of the twelve V2 protocols, so each old route redirects
-// to the new protocol and, where there is a clean match, to the specific
-// practice anchor within it.
+// Two generations of routes are retired:
+//   - V1 (production vetssi.com, `main`): 47 standalone protocol pages, plus
+//     /contamination-pathways, /videos, /resources and /roles.
+//   - V2 (`v2` preview): 12 protocols, the pathway stages, /mosaic, /roles,
+//     /search, /resources/* and /contributors.
 //
-// Three V1 slugs (antimicrobial-prophylaxis, surgical-team-preparation,
-// ssi-surveillance) are also V2 protocol slugs and therefore MUST NOT appear in
-// the map below — the URL is unchanged and now serves the V2 protocol.
-// Next.js matches redirects on pathname only and ignores the fragment, so a
-// self-referencing entry produces an infinite redirect loop. buildRedirects()
-// throws if one is introduced.
+// Each retired route goes to the closest relevant procedure sheet section, not
+// indiscriminately to the homepage. The retired content stays in version
+// control (`main`, `v2`, and content/protocols on this branch) but has no
+// route of its own.
+//
+// Next.js matches on pathname only and ignores fragments. buildRedirects()
+// throws on a loop, a chain (a destination that is itself redirected) or a
+// destination that is not a live route.
 
+const PROCEDURE_SLUGS = [
+  "instrument-cleaning-sterilization",
+  "patient-preparation",
+  "surgical-team-preparation",
+  "intraoperative-measures",
+  "postoperative-measures",
+];
 
+const LIVE_PATHS = new Set([
+  "/",
+  "/about",
+  "/checklist",
+  "/procedures",
+  ...PROCEDURE_SLUGS.map((s) => `/procedures/${s}`),
+  "/ssi-definitions",
+  "/ssi-definitions/core",
+  "/ssi-definitions/wound-classification",
+  "/ssi-definitions/surveillance",
+]);
 
-/** old protocol slug -> "<new protocol slug>#practice-<id>" or "<new slug>" */
+const sheet = (slug, section) => `/procedures/${slug}${section ? `#${section}` : ""}`;
+const PATIENT = "patient-preparation";
+const TEAM = "surgical-team-preparation";
+const INTRAOP = "intraoperative-measures";
+const POSTOP = "postoperative-measures";
+const INSTRUMENTS = "instrument-cleaning-sterilization";
+const SURVEILLANCE = "/ssi-definitions/surveillance";
+
+/** Retired /protocols/<slug> -> destination. 47 V1 slugs + 9 V2-only slugs. */
 const protocolMap = {
-  // ── into Protocol 1: Patient Assessment & Surgical Planning ──────────────
-  "patient-risk-stratification":
-    "patient-assessment-planning#practice-patient-risk-factors",
-  "case-risk-stratification":
-    "patient-assessment-planning#practice-patient-risk-factors",
-  "preoperative-patient-screening":
-    "patient-assessment-planning#practice-existing-infections",
-  "procedure-specific-planning":
-    "patient-assessment-planning#practice-case-specific-planning",
+  // ── V1 (47) ──────────────────────────────────────────────────────────────
+  "patient-risk-stratification": sheet(PATIENT, "assessment"),
+  "case-risk-stratification": sheet(PATIENT, "assessment"),
+  "preoperative-patient-screening": sheet(PATIENT, "assessment"),
+  "procedure-specific-planning": sheet(PATIENT, "assessment"),
+  "antimicrobial-prophylaxis": sheet(PATIENT, "antimicrobial-prophylaxis"), // also a V2 slug
+  "antimicrobial-prophylaxis-plan": sheet(PATIENT, "antimicrobial-prophylaxis"),
+  "postoperative-antibiotic-decisions": sheet(POSTOP, "antimicrobials"),
+  "preoperative-skin-preparation": sheet(PATIENT, "skin-preparation"),
+  "clipping-timing-technique": sheet(PATIENT, "clipping"),
+  "surgical-site-antisepsis": sheet(PATIENT, "skin-preparation"),
+  "patient-admission-hygiene": sheet(PATIENT, "skin-preparation"),
+  "transfer-after-clipping": sheet(PATIENT, "clipping"),
+  "patient-positioning-isolation": sheet(INTRAOP, "sterility-and-isolation"),
+  "surgical-team-preparation": sheet(TEAM), // also a V2 slug
+  "hand-hygiene": sheet(TEAM, "routine-hand-hygiene"),
+  "or-attire-standards": sheet(TEAM, "attire"),
+  "gloves-outside-sterile-field": sheet(TEAM, "routine-hand-hygiene"),
+  "or-environment-setup": sheet(INTRAOP, "completion-and-cleaning"),
+  "or-ventilation-environment": sheet(INTRAOP, "or-discipline"),
+  "sterile-instrument-setup": sheet(INTRAOP, "sterility-and-isolation"),
+  "sterility-readiness-check": sheet(INSTRUMENTS, "storage-and-use"),
+  "medication-handling": sheet(PATIENT, "vascular-access"),
+  "infusion-line-preparation": sheet(PATIENT, "vascular-access"),
+  "iv-catheter-placement": sheet(PATIENT, "vascular-access"),
+  "anesthesia-vascular-access-control": sheet(PATIENT, "vascular-access"),
+  "draping-technique": sheet(INTRAOP, "sterility-and-isolation"),
+  "sterile-field-maintenance": sheet(INTRAOP, "sterility-and-isolation"),
+  "incisional-drape-policy": sheet(INTRAOP, "sterility-and-isolation"),
+  "contamination-event-response": sheet(INTRAOP, "sterility-and-isolation"),
+  "contamination-sensitive-phases": sheet(INTRAOP, "sterility-and-isolation"),
+  "instrument-sterility": sheet(INSTRUMENTS, "sterilization"),
+  "implant-handling": sheet(INTRAOP, "gloves-and-implants"),
+  "or-behavior-rules": sheet(INTRAOP, "or-discipline"),
+  "or-traffic-control": sheet(INTRAOP, "or-discipline"),
+  "glove-change-protocol": sheet(INTRAOP, "gloves-and-implants"),
+  "closure-technique": sheet(INTRAOP, "technique-and-closure"),
+  "wound-management": sheet(POSTOP, "wound-protection"),
+  "incision-monitoring": sheet(POSTOP, "recovery"),
+  "patient-self-trauma-prevention": sheet(POSTOP, "self-trauma"),
+  "owner-discharge-instructions": sheet(POSTOP, "discharge-and-follow-up"),
+  "recovery-room-hygiene": sheet(POSTOP, "recovery"),
+  "cage-ward-hygiene": sheet(POSTOP, "recovery"),
+  "follow-up-schedule": sheet(POSTOP, "discharge-and-follow-up"),
+  "ssi-surveillance": SURVEILLANCE, // also a V2 slug
+  "compliance-metrics": SURVEILLANCE,
+  "case-review-triggers": SURVEILLANCE,
+  "protocol-deviations-escalation": "/procedures",
 
-  // ── into Protocol 2: Antimicrobial Prophylaxis ──────────────────────────
-  // "antimicrobial-prophylaxis" keeps its URL.
-  "antimicrobial-prophylaxis-plan": "antimicrobial-prophylaxis#practice-indication",
-  "postoperative-antibiotic-decisions":
-    "antimicrobial-prophylaxis#practice-postoperative-stewardship",
-
-  // ── into Protocol 3: Patient Preparation ────────────────────────────────
-  "preoperative-skin-preparation":
-    "patient-preparation#practice-initial-skin-cleaning",
-  "clipping-timing-technique": "patient-preparation#practice-clipping-timing",
-  "surgical-site-antisepsis":
-    "patient-preparation#practice-antiseptic-application",
-  "patient-admission-hygiene": "patient-preparation#practice-initial-skin-cleaning",
-  "transfer-after-clipping": "patient-preparation#practice-transfer-protection",
-  "patient-positioning-isolation": "patient-preparation#practice-positioning",
-
-  // ── into Protocol 4: Surgical Team Preparation ──────────────────────────
-  // "surgical-team-preparation" keeps its URL.
-  "hand-hygiene": "surgical-team-preparation#practice-routine-hand-hygiene",
-  "or-attire-standards": "surgical-team-preparation#practice-or-attire",
-  "gloves-outside-sterile-field":
-    "surgical-team-preparation#practice-glove-integrity",
-
-  // ── into Protocol 5: Operating Theatre Preparation ──────────────────────
-  "or-environment-setup":
-    "operating-theatre-preparation#practice-cleaning-between-procedures",
-  "or-ventilation-environment":
-    "operating-theatre-preparation#practice-ventilation",
-  "sterile-instrument-setup":
-    "operating-theatre-preparation#practice-sterile-setup",
-  "sterility-readiness-check":
-    "operating-theatre-preparation#practice-readiness-check",
-  "medication-handling":
-    "operating-theatre-preparation#practice-medication-preparation",
-  "infusion-line-preparation":
-    "operating-theatre-preparation#practice-medication-preparation",
-  "iv-catheter-placement":
-    "operating-theatre-preparation#practice-medication-preparation",
-  "anesthesia-vascular-access-control":
-    "operating-theatre-preparation#practice-medication-preparation",
-
-  // ── into Protocol 6: Surgical Field Isolation ───────────────────────────
-  "draping-technique": "surgical-field-isolation#practice-draping-sequence",
-  "sterile-field-maintenance":
-    "surgical-field-isolation#practice-sterile-boundaries",
-  "incisional-drape-policy": "surgical-field-isolation#practice-adhesive-drapes",
-  "contamination-event-response":
-    "surgical-field-isolation#practice-breached-field",
-  "contamination-sensitive-phases":
-    "surgical-field-isolation#practice-breached-field",
-
-  // ── into Protocol 7: Instruments & Implant Protection ───────────────────
-  "instrument-sterility":
-    "instruments-implant-protection#practice-sterilization-verification",
-  "implant-handling":
-    "instruments-implant-protection#practice-no-touch-handling",
-
-  // ── into Protocol 8: Aseptic OR Behaviour ───────────────────────────────
-  "or-behavior-rules": "aseptic-or-behaviour#practice-sterile-nonsterile-boundaries",
-  "or-traffic-control": "aseptic-or-behaviour#practice-door-openings",
-  "glove-change-protocol": "aseptic-or-behaviour#practice-glove-change-indications",
-
-  // ── into Protocol 9: Surgical Technique, Lavage & Closure ───────────────
-  "closure-technique": "surgical-technique-lavage-closure#practice-layered-closure",
-
-  // ── into Protocol 10: Postoperative Wound Care ──────────────────────────
-  "wound-management": "postoperative-wound-care#practice-aseptic-wound-handling",
-  "incision-monitoring": "postoperative-wound-care#practice-wound-monitoring",
-  "patient-self-trauma-prevention":
-    "postoperative-wound-care#practice-self-trauma-prevention",
-  "owner-discharge-instructions":
-    "postoperative-wound-care#practice-discharge-instructions",
-  "recovery-room-hygiene": "postoperative-wound-care#practice-recovery-hygiene",
-  "cage-ward-hygiene": "postoperative-wound-care#practice-recovery-hygiene",
-  "follow-up-schedule": "postoperative-wound-care#practice-wound-monitoring",
-
-  // ── into Protocol 11: SSI Surveillance ──────────────────────────────────
-  // "ssi-surveillance" keeps its URL.
-  "compliance-metrics": "ssi-surveillance#practice-overall-rate",
-
-  // ── into Protocol 12: Audit, Review & Continuous Improvement ────────────
-  "case-review-triggers":
-    "audit-review-improvement#practice-morbidity-mortality-review",
-  "protocol-deviations-escalation":
-    "audit-review-improvement#practice-near-miss-reporting",
+  // ── V2-only (9) ──────────────────────────────────────────────────────────
+  "patient-assessment-planning": sheet(PATIENT, "assessment"),
+  "patient-preparation": sheet(PATIENT),
+  "operating-theatre-preparation": sheet(INTRAOP),
+  "surgical-field-isolation": sheet(INTRAOP, "sterility-and-isolation"),
+  "instruments-implant-protection": sheet(INSTRUMENTS),
+  "aseptic-or-behaviour": sheet(INTRAOP, "or-discipline"),
+  "surgical-technique-lavage-closure": sheet(INTRAOP, "technique-and-closure"),
+  "postoperative-wound-care": sheet(POSTOP),
+  "audit-review-improvement": SURVEILLANCE,
 };
 
-/** Whole sections of V1 that moved. */
+/** Retired sections. `permanent: false` where the route may return later. */
 const sectionRedirects = [
-  // The nine V1 contamination pathways became the Mosaic tiles.
-  { source: "/contamination-pathways", destination: "/mosaic", permanent: true },
-  {
-    source: "/contamination-pathways/:slug",
-    destination: "/mosaic",
-    permanent: true,
-  },
-  // V1 videos had no actual video behind them; the planned media now lives
-  // under Resources, labelled as planned.
-  { source: "/videos", destination: "/resources#media", permanent: true },
-  { source: "/videos/:slug", destination: "/resources#media", permanent: true },
+  { source: "/protocols", destination: "/procedures", permanent: true },
+  { source: "/pathway", destination: "/procedures", permanent: true },
+  { source: "/pathway/before-surgery", destination: "/procedures", permanent: true },
+  { source: "/pathway/during-surgery", destination: sheet(INTRAOP), permanent: true },
+  { source: "/pathway/after-surgery", destination: sheet(POSTOP), permanent: true },
+  { source: "/pathway/measure-improve", destination: SURVEILLANCE, permanent: true },
+  { source: "/roles", destination: "/procedures", permanent: true },
+  { source: "/search", destination: "/procedures", permanent: true },
+  { source: "/contamination-pathways", destination: "/procedures", permanent: true },
+  { source: "/contamination-pathways/:slug", destination: "/procedures", permanent: true },
+  { source: "/videos", destination: "/procedures", permanent: true },
+  { source: "/videos/:slug", destination: "/procedures", permanent: true },
+  { source: "/resources", destination: "/ssi-definitions", permanent: true },
+  { source: "/resources/glossary", destination: "/ssi-definitions/core", permanent: true },
+  { source: "/resources/references", destination: "/ssi-definitions", permanent: true },
+  // May return once the Mosaic publication and contributor permissions are confirmed.
+  { source: "/mosaic", destination: "/about", permanent: false },
+  { source: "/contributors", destination: "/about", permanent: false },
 ];
 
 export function buildRedirects() {
-  const protocolRedirects = Object.entries(protocolMap).map(
-    ([oldSlug, destination]) => {
-      // A redirect whose destination pathname equals its source loops forever,
-      // because the fragment is not part of the match.
-      const destSlug = destination.split("#")[0];
-      if (destSlug === oldSlug) {
-        throw new Error(
-          `Redirect loop: /protocols/${oldSlug} redirects to itself. ` +
-            `This slug exists in both V1 and V2, so it needs no redirect entry.`,
-        );
-      }
-      return {
-        source: `/protocols/${oldSlug}`,
-        destination: `/protocols/${destination}`,
-        permanent: true,
-      };
-    },
-  );
-  return [...protocolRedirects, ...sectionRedirects];
+  const redirects = [
+    ...Object.entries(protocolMap).map(([slug, destination]) => ({
+      source: `/protocols/${slug}`,
+      destination,
+      permanent: true,
+    })),
+    ...sectionRedirects,
+  ];
+
+  const sources = new Set(redirects.map((r) => r.source));
+  for (const r of redirects) {
+    const destPath = r.destination.split("#")[0];
+    if (destPath === r.source) throw new Error(`Redirect loop: ${r.source}`);
+    if (sources.has(destPath)) throw new Error(`Redirect chain: ${r.source} -> ${destPath}`);
+    if (!LIVE_PATHS.has(destPath)) throw new Error(`Redirect to a non-live route: ${r.source} -> ${destPath}`);
+  }
+  return redirects;
 }
 
-/** Exposed for the migration note and for tests. */
-export const v1ProtocolRedirectMap = protocolMap;
+/** Exposed for verification scripts. */
+export const retiredProtocolMap = protocolMap;

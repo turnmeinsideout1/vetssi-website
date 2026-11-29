@@ -117,16 +117,16 @@ export type PathwayKey =
   | "intraoperative-adjuncts"
   | "postoperative-care";
 
-// V2: the V1 contamination pathways became the tiles of the Mosaic.
+// Each area of care links to the procedure sheet (and section) that covers it.
 export const pathwayRef: Record<PathwayKey, { name: string; href: string }> = {
-  "surgical-team": { name: "Surgical team discipline", href: "/mosaic#tile-surgical-team" },
-  patient: { name: "Patient health", href: "/mosaic#tile-patient-health" },
-  "or-environment": { name: "Operating theatre environment", href: "/mosaic#tile-theatre-environment" },
-  "sterile-field": { name: "Surgical field isolation", href: "/mosaic#tile-field-isolation" },
-  "implants-instruments": { name: "Instrument and implant protection", href: "/mosaic#tile-instruments-implants" },
-  "surgical-technique": { name: "Surgical technique", href: "/mosaic#tile-surgical-technique" },
-  "intraoperative-adjuncts": { name: "Intraoperative adjuncts", href: "/mosaic#tile-intraoperative-adjuncts" },
-  "postoperative-care": { name: "Postoperative care", href: "/mosaic#tile-postoperative-care" },
+  "surgical-team": { name: "Surgical team discipline", href: "/procedures/surgical-team-preparation" },
+  patient: { name: "Patient health", href: "/procedures/patient-preparation#assessment" },
+  "or-environment": { name: "Operating room environment", href: "/procedures/intraoperative-measures#or-discipline" },
+  "sterile-field": { name: "Surgical field isolation", href: "/procedures/intraoperative-measures#sterility-and-isolation" },
+  "implants-instruments": { name: "Instrument and implant protection", href: "/procedures/instrument-cleaning-sterilization" },
+  "surgical-technique": { name: "Surgical technique", href: "/procedures/intraoperative-measures#technique-and-closure" },
+  "intraoperative-adjuncts": { name: "Intraoperative irrigation", href: "/procedures/intraoperative-measures#irrigation" },
+  "postoperative-care": { name: "Postoperative care", href: "/procedures/postoperative-measures" },
 };
 
 export type ProtocolKey =
@@ -138,37 +138,15 @@ export type ProtocolKey =
   | "or-behavior"
   | "risk-stratification";
 
-// V2: all seven targets resolve to one of the twelve core protocols in
-// content/protocols, deep-linked to the practice that replaced the V1 topic.
+// Each target is a section of one of the five procedure sheets.
 export const protocolRef: Record<ProtocolKey, { name: string; href: string }> = {
-  closure: {
-    name: "Surgical Technique, Lavage & Closure",
-    href: "/protocols/surgical-technique-lavage-closure#practice-layered-closure",
-  },
-  "implant-handling": {
-    name: "Instruments & Implant Protection",
-    href: "/protocols/instruments-implant-protection#practice-no-touch-handling",
-  },
-  "sterile-field": {
-    name: "Surgical Field Isolation",
-    href: "/protocols/surgical-field-isolation#practice-sterile-boundaries",
-  },
-  "contamination-response": {
-    name: "Surgical Field Isolation — managing a breached field",
-    href: "/protocols/surgical-field-isolation#practice-breached-field",
-  },
-  "postoperative-monitoring": {
-    name: "Postoperative Wound Care & Patient Protection",
-    href: "/protocols/postoperative-wound-care#practice-wound-monitoring",
-  },
-  "or-behavior": {
-    name: "Aseptic OR Behaviour",
-    href: "/protocols/aseptic-or-behaviour",
-  },
-  "risk-stratification": {
-    name: "Patient Assessment & Surgical Planning",
-    href: "/protocols/patient-assessment-planning#practice-patient-risk-factors",
-  },
+  closure: { name: "Intraoperative Measures — technique and closure", href: "/procedures/intraoperative-measures#technique-and-closure" },
+  "implant-handling": { name: "Intraoperative Measures — gloves and implants", href: "/procedures/intraoperative-measures#gloves-and-implants" },
+  "sterile-field": { name: "Intraoperative Measures — sterility and isolation", href: "/procedures/intraoperative-measures#sterility-and-isolation" },
+  "contamination-response": { name: "Intraoperative Measures — replacing contaminated items", href: "/procedures/intraoperative-measures#sterility-and-isolation" },
+  "postoperative-monitoring": { name: "Postoperative Measures — recovery", href: "/procedures/postoperative-measures#recovery" },
+  "or-behavior": { name: "Intraoperative Measures — OR discipline", href: "/procedures/intraoperative-measures#or-discipline" },
+  "risk-stratification": { name: "Patient Preparation — assessment", href: "/procedures/patient-preparation#assessment" },
 };
 
 export type RoleKey =
@@ -179,20 +157,15 @@ export type RoleKey =
   | "recovery-team"
   | "owner";
 
-// /roles is a single anchor-based page. circulating-nurse has no direct
-// anchor equivalent in the existing roles taxonomy; it falls back to /roles.
+// Each role links to the procedure sheet that names it in its proposed
+// responsible team.
 export const roleRef: Record<RoleKey, { name: string; href: string }> = {
-  surgeon: { name: "Surgeon", href: "/roles?role=surgeon" },
-  "scrub-tech": { name: "Scrub team", href: "/roles?role=scrub-team" },
-  "circulating-nurse": { name: "Prep team", href: "/roles?role=prep-team" },
-  "anesthesia-tech": { name: "Anaesthesia team", href: "/roles?role=anaesthesia-team" },
-  "recovery-team": { name: "Recovery team", href: "/roles?role=recovery-team" },
-  // V2 has no separate owner/caregiver role category — owner-facing
-  // responsibilities sit within the recovery team's practices in Protocol 10.
-  owner: {
-    name: "Owner education (Recovery team)",
-    href: "/protocols/postoperative-wound-care#practice-owner-education",
-  },
+  surgeon: { name: "Surgeon", href: "/procedures/patient-preparation" },
+  "scrub-tech": { name: "Scrubbed personnel", href: "/procedures/surgical-team-preparation#surgical-hand-preparation" },
+  "circulating-nurse": { name: "Preparation personnel", href: "/procedures/patient-preparation" },
+  "anesthesia-tech": { name: "Anesthesia personnel", href: "/procedures/patient-preparation#vascular-access" },
+  "recovery-team": { name: "Recovery personnel", href: "/procedures/postoperative-measures#recovery" },
+  owner: { name: "Owner", href: "/procedures/postoperative-measures#discharge-and-follow-up" },
 };
 
 export const coreDefinitions: Definition[] = [

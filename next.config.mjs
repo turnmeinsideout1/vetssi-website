@@ -2,6 +2,9 @@ import { buildRedirects } from "./content/redirects.mjs";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Read once, at build time, so pages and middleware.ts can never disagree
+  // about whether this deploy is the public release.
+  env: { VETSSI_INDEXABLE: process.env.VETSSI_INDEXABLE ?? "" },
   async redirects() {
     return buildRedirects();
   },

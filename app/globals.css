@@ -173,6 +173,42 @@ h1, h2, h3, h4, h5, h6 {
     page-break-inside: avoid;
   }
 
+  /* ── Procedure sheets ── */
+  @page { margin: 14mm; }
+
+  .sheet-draft-banner {
+    border: 1pt solid #000 !important;
+    background: none !important;
+    color: #000 !important;
+  }
+
+  .print-break-avoid-heading h2 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .sheet-sections { margin-top: 1.25rem !important; }
+  .sheet-sections > * + * { margin-top: 1.25rem !important; }
+
+  /* ── Checklist: one page ── */
+  .checklist-page { font-size: 8.5pt; }
+  .checklist-page .checklist-header > div { padding-top: 0 !important; padding-bottom: 0.5rem !important; }
+  .checklist-page .checklist-header > div > div { margin-top: 0 !important; }
+  .checklist-page h1 { font-size: 16pt; }
+  .checklist-page .sheet-meta { font-size: 8pt; row-gap: 0.1rem; }
+  .checklist-page > div { padding-top: 0.5rem !important; padding-bottom: 0 !important; }
+  .checklist-page .sheet-draft-banner { padding: 0.35rem 0.6rem; font-size: 8pt; }
+  .checklist-page .mb-6 { margin-bottom: 0.5rem !important; }
+  .checklist-fields { padding: 0.5rem 0.75rem !important; }
+  .checklist-fields dl { row-gap: 0.25rem !important; }
+  .checklist-blank { height: 1.4rem !important; border-color: #000 !important; }
+  .checklist-stages { margin-top: 0.6rem !important; gap: 0.5rem !important; }
+  .checklist-stage { border-color: #000 !important; break-inside: avoid; }
+  .checklist-stage > div { padding: 0.4rem 0.6rem !important; }
+  .checklist-stage h3 { font-size: 13pt; }
+  .checklist-stage label { padding: 0.3rem 0.6rem !important; gap: 0.4rem !important; }
+  .checklist-stage label span { font-size: 8.5pt; line-height: 1.3; }
+  .checklist-notice { margin-top: 0.6rem !important; padding: 0.4rem 0.6rem !important; background: none !important; }
+
   details {
     /* Expand accordions so printed protocols are complete. */
     display: block;

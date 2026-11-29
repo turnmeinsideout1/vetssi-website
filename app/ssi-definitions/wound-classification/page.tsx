@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
@@ -13,12 +14,12 @@ export const metadata: Metadata = {
   title: "Wound Classification",
   description:
     "Surgical Wound Classification (SWC I–IV) with clinical interpretation, the interactive 'Classify This Wound' decision tool, and the contamination → infection biology spectrum. Based on the 2026 AJVR expert consensus.",
-  alternates: { canonical: "https://vetssi.com/ssi-definitions/wound-classification" },
+  alternates: { canonical: `${SITE_URL}/ssi-definitions/wound-classification` },
   openGraph: {
     title: "Wound Classification | VETSSI",
     description:
       "SWC I–IV with clinical interpretation, an interactive classifier, and the contamination → infection biology spectrum.",
-    url: "https://vetssi.com/ssi-definitions/wound-classification",
+    url: `${SITE_URL}/ssi-definitions/wound-classification`,
     type: "article",
   },
 };

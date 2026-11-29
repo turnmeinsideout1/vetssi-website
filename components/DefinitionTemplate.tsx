@@ -187,17 +187,17 @@ export default function DefinitionTemplate({ definition }: DefinitionTemplatePro
             <section className="mb-10">
               <SectionKicker n="09" label="Connected Across the System" />
               <p className="text-xs text-text-muted mb-5 italic">
-                How this definition links into the contamination pathways, protocols, and roles that produce or prevent it.
+                How this definition links into the areas of care, procedure sheets and roles that produce or prevent it.
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-                <ConnectionCard icon={<Building2 size={14} className="text-steel" />} title="Pathways">
+                <ConnectionCard icon={<Building2 size={14} className="text-steel" />} title="Areas of care">
                   {pathwayLinks.map((p) => (
                     <ConnectionLink key={p.key} href={p.href} label={p.name} />
                   ))}
                 </ConnectionCard>
 
-                <ConnectionCard icon={<BookOpen size={14} className="text-steel" />} title="Protocols">
+                <ConnectionCard icon={<BookOpen size={14} className="text-steel" />} title="Procedures">
                   {protocolLinks.map((p) => (
                     <ConnectionLink key={p.key} href={p.href} label={p.name} />
                   ))}

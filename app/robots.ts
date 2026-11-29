@@ -1,22 +1,22 @@
 import type { MetadataRoute } from "next";
+import { SITE_URL, isPublicRelease } from "@/lib/site";
 
 /**
- * V2 is deployed to its own Netlify site while the clinical content is still
- * under expert review. A draft clinical resource should not be indexed, and it
- * must not compete with vetssi.com in search results, so any deploy that is
- * not the canonical domain disallows crawling entirely.
+ * Every deploy other than the authorised public release is a private review
+ * preview of draft clinical content: it disallows crawling entirely (and is
+ * also password-protected by middleware.ts — robots alone is not access
+ * control).
  *
- * Set VETSSI_INDEXABLE=true on the deploy that serves the canonical domain.
+ * Set VETSSI_INDEXABLE=true only on the deploy that serves the canonical
+ * domain, and only after release is authorised.
  */
-const indexable = process.env.VETSSI_INDEXABLE === "true";
-
 export default function robots(): MetadataRoute.Robots {
-  if (!indexable) {
+  if (!isPublicRelease) {
     return { rules: { userAgent: "*", disallow: "/" } };
   }
 
   return {
     rules: { userAgent: "*", allow: "/" },
-    sitemap: "https://vetssi.com/sitemap.xml",
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

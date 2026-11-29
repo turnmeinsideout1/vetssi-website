@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site";
 import { ExternalLink } from "lucide-react";
 import PageHeader from "@/components/PageHeader";
 import AjvrCitationFootnote from "@/components/AjvrCitationFootnote";
@@ -9,12 +10,12 @@ export const metadata: Metadata = {
   title: "Core SSI Definitions",
   description:
     "Five tissue-layer SSI definitions — SSI, Superficial Incisional, Deep Incisional, Organ/Bone/Space, and Implant-Associated — based on the 2026 AJVR expert consensus.",
-  alternates: { canonical: "https://vetssi.com/ssi-definitions/core" },
+  alternates: { canonical: `${SITE_URL}/ssi-definitions/core` },
   openGraph: {
     title: "Core SSI Definitions | VETSSI",
     description:
       "Five tissue-layer SSI definitions, each rendered through a shared template with consensus and clinical interpretation.",
-    url: "https://vetssi.com/ssi-definitions/core",
+    url: `${SITE_URL}/ssi-definitions/core`,
     type: "article",
   },
 };

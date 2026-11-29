@@ -20,10 +20,12 @@
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
-# Indexing is opt-in. app/robots.ts and the metadata in app/layout.tsx both
-# read VETSSI_INDEXABLE and disallow crawling unless it is "true", so this
-# preview site stays out of search results while the clinical content is under
-# expert review. Set it only on the deploy that serves the canonical domain.
+# Access and indexing (see middleware.ts, lib/site.ts, DOMAIN_MIGRATION.md).
+# Every deploy is a private review preview unless VETSSI_INDEXABLE="true":
+#   - PREVIEW_BASIC_AUTH="user:password" must be set in the Netlify UI (never
+#     in this file). Without it the preview serves 503 — it fails closed.
+#   - robots.txt disallows everything and pages carry noindex.
+# Set VETSSI_INDEXABLE only on the authorised public release deploy.
 
 [[headers]]
   for = "/*"

@@ -4,6 +4,8 @@ import Script from "next/script";
 import "./globals.css";
 import SiteHeader from "@/components/v2/SiteHeader";
 import SiteFooter from "@/components/v2/SiteFooter";
+import PreviewBanner from "@/components/v2/PreviewBanner";
+import { SITE_URL, isPublicRelease } from "@/lib/site";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -19,22 +21,22 @@ const dmSans = DM_Sans({
   display: "swap",
 });
 
-const BASE_URL = "https://vetssi.com";
-
 const DESCRIPTION =
-  "An independent educational resource for veterinary surgical teams. The Mosaic of SSI Prevention organises surgical site infection prevention into four stages and twelve core protocols, with the practices, checklists, roles and audit questions to implement them.";
+  "Practical procedures and checklists to help veterinary surgical teams implement a systematic approach to surgical site infection prevention.";
+
+const TITLE = "VetSSI — Putting SSI Prevention into Practice";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(BASE_URL),
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "VetSSI — The Mosaic of SSI Prevention",
+    default: TITLE,
     template: "%s | VetSSI",
   },
   description: DESCRIPTION,
   keywords: [
     "veterinary surgical site infection",
     "SSI prevention",
-    "veterinary surgery protocols",
+    "veterinary surgical safety checklist",
     "perioperative infection control",
     "veterinary aseptic technique",
     "SSI surveillance",
@@ -47,21 +49,20 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_GB",
-    url: BASE_URL,
+    url: SITE_URL,
     siteName: "VetSSI",
-    title: "VetSSI — The Mosaic of SSI Prevention",
+    title: TITLE,
     description: DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "VetSSI — The Mosaic of SSI Prevention",
-    description:
-      "Four stages, twelve protocols, and the practices that implement them. An independent educational resource for veterinary surgical teams.",
+    title: TITLE,
+    description: DESCRIPTION,
   },
   // Kept in step with app/robots.ts: a non-canonical deploy of draft clinical
   // content is not indexable.
   robots:
-    process.env.VETSSI_INDEXABLE === "true"
+    isPublicRelease
       ? {
           index: true,
           follow: true,
@@ -69,7 +70,7 @@ export const metadata: Metadata = {
         }
       : { index: false, follow: false },
   alternates: {
-    canonical: BASE_URL,
+    canonical: SITE_URL,
   },
 };
 
@@ -77,9 +78,9 @@ const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "VetSSI",
-  url: BASE_URL,
+  url: SITE_URL,
   description:
-    "An independent educational resource for veterinary surgical site infection prevention.",
+    "A noncommercial educational resource for veterinary surgical site infection prevention.",
   sameAs: [],
 };
 
@@ -87,7 +88,7 @@ const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "VetSSI",
-  url: BASE_URL,
+  url: SITE_URL,
   description: DESCRIPTION,
 };
 
@@ -114,6 +115,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
         />
+        {isPublicRelease ? null : <PreviewBanner />}
         <SiteHeader />
         <main id="main" className="flex-1">
           {children}

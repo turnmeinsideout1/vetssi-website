@@ -1,11 +1,13 @@
 # VetSSI
 
-An independent educational resource that helps veterinary surgical teams
-translate surgical-site-infection prevention evidence into consistent everyday
-practice.
+VetSSI.org — **Putting SSI Prevention into Practice.** A noncommercial
+educational resource: five printable procedure sheets and a surgical safety
+checklist, adapted from procedures developed at Clinica Vezzoni, plus the SSI
+Definitions, Wound Classification and Surveillance framework.
 
-> **VetSSI Version 2 is currently under expert review. Clinical content should
-> not yet be treated as a finalized guideline.**
+> **Branch `vetssi-org-preview` is a private review preview.** All six sheets are
+> drafts pending clinical approval. Do not publish, push to a public remote, or
+> change DNS without authorisation. See [DOMAIN_MIGRATION.md](DOMAIN_MIGRATION.md).
 
 ## Running it
 
@@ -20,98 +22,42 @@ Next.js 14 (App Router) · TypeScript (strict) · Tailwind CSS 3 · lucide-react
 No database, no CMS, no authentication. All content is typed data compiled into
 the build, so every page is statically generated.
 
-## The architecture
-
-One hierarchy runs through the whole site:
+## The architecture (vetssi-org-preview)
 
 ```
-Mosaic → 4 stages → 12 protocols → 142 practices → implementation → evidence
+content/sheets/*.md     Clinical text, exactly as supplied for review (01–06)
+content/sheets/clinical-review.md   Reviewer questions (preview-only /review page)
+lib/sheets.ts           Strict build-time parser + per-sheet release metadata
+lib/site.ts             SITE_URL (vetssi.org) and the public-release flag
+middleware.ts           Basic-auth gate for every non-public deploy (fails closed)
+content/redirects.mjs   Retired V1/V2 routes -> closest new resource
+data/                   SSI Definitions framework (preserved)
+content/ARCHIVED.md     What else is in content/ and why it is unpublished
 ```
 
-- **The Mosaic** is the framework: prevention is a set of coordinated
-  protective barriers, and every practice is one tile.
-- **Four stages** — Before Surgery (5 protocols), During Surgery (4), After
-  Surgery (1), Measure & Improve (2). The fourth is a feedback loop around the
-  other three, not a chronological phase, and the UI treats it differently.
-- **Twelve protocols**, each stating one standard.
-- **Practices** live inside protocols. They are never presented as standalone
-  protocols — that was the main problem with V1, which had 47 of them. See
-  [MIGRATION.md](MIGRATION.md).
+Routes: `/`, `/checklist`, `/procedures`, `/procedures/<slug>` (5),
+`/ssi-definitions/**` (preserved), `/about`, and `/review` (preview only).
 
-## Where the content lives
+### Editing a sheet
 
-```
-content/
-  types.ts              Content model. Start here.
-  stages.ts             The 4 stages
-  roles.ts              The 7 role categories
-  protocols/            One file per protocol + index.ts (aggregation)
-  references.ts         Reference library with verification status
-  glossary.ts           Glossary terms
-  mosaic.ts             Mosaic tiles
-  resources.ts          Resources (available vs planned)
-  search.ts             Search index, derived from everything above
-  redirects.mjs         V1 → V2 route map (imported by next.config.mjs)
+Edit the markdown in `content/sheets/`. Supported syntax: `# Title`, a
+`Status | Detail` line, `## Section`, `- bullet`, `1. step`, plain paragraphs,
+and a final `Reference: …` line. The checklist adds `Printable fields: …`,
+`## STAGE — timing` and `- [ ] item`. Anything else fails the build, as does a
+checklist that is not 7/7/6 items.
 
-data/                   PRESERVED V1 — the SSI Definitions Framework
-components/v2/          V2 component library
-components/             PRESERVED V1 — SSI Definitions components only
-```
+### Approval
 
-The role filter at `/roles` and the search index are both **derived from the
-protocol data**, so they cannot drift from what the protocol pages render. Add
-a practice and it appears in both automatically.
+Release metadata is per sheet in `lib/sheets.ts` (`revision`, `revisionDate`,
+`status`, `approval`). Only set `status: "approved"` with an `approval` record
+after explicit clinical approval of that revision; the build enforces that the
+two agree. The draft banners disappear per sheet when approved.
 
-### Adding or editing a protocol
+### Preview access
 
-Edit the file in `content/protocols/`. The type system enforces the required
-fields. `content/protocols/index.ts` picks it up; routes, sitemap, search, role
-filter and OG images all follow.
-
-Practice `id`s are URL anchors (`#practice-<id>`) and are referenced by
-`content/redirects.mjs` — changing one breaks an inbound redirect from V1.
-
-### Practice groups
-
-Each protocol declares `practiceGroups`: labelled clusters that break a long
-run of practices into a few scannable sections. A group is an ordered list of
-practice ids, so **group order drives display order** — the `practices` array
-order is not what renders.
-
-Grouping is presentational only. Practices in one cluster frequently carry
-different evidence levels, roles and references, which is why they are grouped
-rather than merged.
-
-If you add a practice, add its id to a group. `validatePracticeGroups()` throws
-at module load — and therefore fails the build — on an id that matches no
-practice, a practice in no group, or a practice in two groups. Without that
-check an ungrouped practice would silently vanish from the page.
-
-## Editorial rules this codebase enforces
-
-These are not style preferences. They are the reason the site can be trusted.
-
-1. **No fabricated citations.** Every entry in `content/references.ts` carries
-   a `status`. Only sources whose full record is held in this repository and
-   resolves to a live open URL are `verified` — currently one. The other 46
-   were carried from V1 and render with a visible *pending verification*
-   marker. Do not mark anything verified without checking it against source.
-2. **No confident evidence ratings without support.** Every practice has an
-   `evidenceLevel` and an `evidenceNote` that says what it actually rests on,
-   including where evidence is absent or points the other way.
-3. **Draft content is labelled.** Any protocol with `reviewStatus: "draft"`
-   renders a visible notice. All twelve currently do.
-4. **No fake functionality.** No download buttons for files that do not exist,
-   no video players with no video. Resources are either `available` with a real
-   destination, or `planned` and labelled as such.
-5. **Checklists are not records.** Tick state is React state only. It is never
-   persisted, and the UI says so, because a checklist that looked persistent
-   could be mistaken for a medical or legal record.
-6. **Product-neutral.** No commercial product is recommended. Where product
-   instructions matter, they are kept visibly distinct from general principles.
-7. **Plain clinical language.** "Surgical site infection" is established before
-   "SSI" is used on general-audience entry pages. No claims like "eliminates
-   infection" or "guarantees sterility".
+Set `PREVIEW_BASIC_AUTH="user:password"` on the host. Without
+`VETSSI_INDEXABLE=true` the site is noindexed and password-protected; a
+production build with no credentials configured serves 503.
 
 ## Accessibility
 
@@ -120,9 +66,10 @@ accordions are native `<details>`), a visible focus ring on every focusable
 element, a skip link, no information conveyed by colour alone, reduced-motion
 support, and no text below 11px.
 
-Checklists print on their own: **Print checklist** isolates the checklist, hides
-the rest of the page and its own buttons, and restates the protocol's standard
-on the sheet.
+Every sheet has a print / save-as-PDF button; printouts carry the title,
+revision, review status, draft banner and attribution. The checklist prints on
+one A4 or Letter page with blank patient fields and empty boxes (ticks never
+print).
 
 ## Testing
 
