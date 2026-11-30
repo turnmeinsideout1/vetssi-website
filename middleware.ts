@@ -8,6 +8,7 @@ import { NextResponse, type NextRequest } from "next/server";
  *
  * Fails closed: a production build that is not the public release and has no
  * credentials configured serves nothing. Local `next dev` is not gated.
+ * VETSSI_PREVIEW_OPEN=true opens a preview without a password (still noindex).
  * Set VETSSI_INDEXABLE=true only on the authorised public release.
  */
 export const config = {
@@ -44,6 +45,14 @@ export function middleware(request: NextRequest) {
   if (process.env.NODE_ENV !== "production") return NextResponse.next();
 
   const noindex = { "X-Robots-Tag": "noindex, nofollow" };
+
+  // Explicitly opened preview: no password, still not indexed.
+  if (process.env.VETSSI_PREVIEW_OPEN === "true") {
+    const response = NextResponse.next();
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  }
+
   const expected = process.env.PREVIEW_BASIC_AUTH;
   if (!expected || !expected.includes(":")) {
     return new NextResponse("Review preview access is not configured.", {

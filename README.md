@@ -1,6 +1,6 @@
 # VetSSI
 
-VetSSI.org — **Putting SSI Prevention into Practice.** A noncommercial
+VetSSI — **Putting SSI Prevention into Practice.** A noncommercial
 educational resource: five printable procedure sheets and a surgical safety
 checklist, adapted from procedures developed at Clinica Vezzoni, plus the SSI
 Definitions, Wound Classification and Surveillance framework.
@@ -28,7 +28,7 @@ the build, so every page is statically generated.
 content/sheets/*.md     Clinical text, exactly as supplied for review (01–06)
 content/sheets/clinical-review.md   Reviewer questions (preview-only /review page)
 lib/sheets.ts           Strict build-time parser + per-sheet release metadata
-lib/site.ts             SITE_URL (vetssi.org) and the public-release flag
+lib/site.ts             SITE_URL (vetssi.com) and the public-release flag
 middleware.ts           Basic-auth gate for every non-public deploy (fails closed)
 content/redirects.mjs   Retired V1/V2 routes -> closest new resource
 data/                   SSI Definitions framework (preserved)
@@ -58,6 +58,10 @@ two agree. The draft banners disappear per sheet when approved.
 Set `PREVIEW_BASIC_AUTH="user:password"` on the host. Without
 `VETSSI_INDEXABLE=true` the site is noindexed and password-protected; a
 production build with no credentials configured serves 503.
+
+To run an open (password-free) preview, set `VETSSI_PREVIEW_OPEN=true`
+instead. It stays noindexed and keeps the preview banner and `/review`.
+The `vetssi-website-v3` Netlify site runs this way.
 
 ## Accessibility
 

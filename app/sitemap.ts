@@ -12,6 +12,7 @@ const staticRoutes: MetadataRoute.Sitemap = ([
   { url: `${SITE_URL}/ssi-definitions/wound-classification`, changeFrequency: "monthly", priority: 0.8 },
   { url: `${SITE_URL}/ssi-definitions/surveillance`, changeFrequency: "monthly", priority: 0.8 },
   { url: `${SITE_URL}/about`, changeFrequency: "monthly", priority: 0.5 },
+  { url: `${SITE_URL}/contributors`, changeFrequency: "monthly", priority: 0.5 },
 ] satisfies MetadataRoute.Sitemap).map((route) => ({
   ...route,
   lastModified: new Date(),

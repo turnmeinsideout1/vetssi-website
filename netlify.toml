@@ -1,19 +1,15 @@
-# Netlify build configuration for the VetSSI V2 site.
+# Netlify build configuration for the VetSSI V3 site.
 #
-# This file lives on the `v2` branch and pins what the V1 site currently
-# resolves by auto-detection, so the build is reproducible rather than
-# dependent on what Netlify infers at build time.
-#
-# Deployed as its own Netlify site (vetssi-website-v2), separate from the
-# production site that serves vetssi.com from `main`.
+# This file lives on the `vetssi-org-preview` branch. Deployed as its own
+# Netlify site (vetssi-website-v3), separate from vetssi-website-v2 (`v2`)
+# and from the production site that serves vetssi.com from `main`.
 
 [build]
   command = "npm run build"
   publish = ".next"
 
 [build.environment]
-  # Matches the Node major version used by the V1 site's build image.
-  NODE_VERSION = "20"
+  NODE_VERSION = "22"
 
 # The Next.js runtime. Handles the App Router, the redirects declared in
 # next.config.mjs, and the edge-runtime OG image routes.
@@ -25,6 +21,8 @@
 #   - PREVIEW_BASIC_AUTH="user:password" must be set in the Netlify UI (never
 #     in this file). Without it the preview serves 503 — it fails closed.
 #   - robots.txt disallows everything and pages carry noindex.
+# Or set VETSSI_PREVIEW_OPEN="true" for an open preview: no password, still
+# noindexed (vetssi-website-v3 runs this way).
 # Set VETSSI_INDEXABLE only on the authorised public release deploy.
 
 [[headers]]

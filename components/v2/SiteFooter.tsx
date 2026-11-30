@@ -11,7 +11,10 @@ const terminologyLinks = [
   { href: "/ssi-definitions/surveillance", label: "Surveillance" },
 ];
 
-const aboutLinks = [{ href: "/about", label: "About VetSSI" }];
+const aboutLinks = [
+  { href: "/about", label: "About VetSSI" },
+  { href: "/contributors", label: "Contributors" },
+];
 
 function LinkColumn({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (

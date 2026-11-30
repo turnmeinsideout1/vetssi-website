@@ -86,7 +86,7 @@ export default function OgImage() {
             letterSpacing: "0.08em",
           }}
         >
-          vetssi.org
+          vetssi.com
         </div>
       </div>
     ),

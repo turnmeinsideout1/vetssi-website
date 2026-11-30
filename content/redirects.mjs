@@ -26,6 +26,7 @@ const PROCEDURE_SLUGS = [
 const LIVE_PATHS = new Set([
   "/",
   "/about",
+  "/contributors",
   "/checklist",
   "/procedures",
   ...PROCEDURE_SLUGS.map((s) => `/procedures/${s}`),
@@ -123,9 +124,8 @@ const sectionRedirects = [
   { source: "/resources", destination: "/ssi-definitions", permanent: true },
   { source: "/resources/glossary", destination: "/ssi-definitions/core", permanent: true },
   { source: "/resources/references", destination: "/ssi-definitions", permanent: true },
-  // May return once the Mosaic publication and contributor permissions are confirmed.
+  // May return once the Mosaic publication is confirmed.
   { source: "/mosaic", destination: "/about", permanent: false },
-  { source: "/contributors", destination: "/about", permanent: false },
 ];
 
 export function buildRedirects() {
