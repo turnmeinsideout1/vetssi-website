@@ -44,7 +44,7 @@ Edit the markdown in `content/sheets/`. Supported syntax: `# Title`, a
 `Status | Detail` line, `## Section`, `- bullet`, `1. step`, plain paragraphs,
 and a final `Reference: …` line. The checklist adds `Printable fields: …`,
 `## STAGE — timing` and `- [ ] item`. Anything else fails the build, as does a
-checklist that is not 7/7/6 items.
+checklist that is not 7/7/7 items.
 
 ### Approval
 

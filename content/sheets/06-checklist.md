@@ -19,6 +19,7 @@ Printable fields: patient identification, owner, species, breed, age, weight, pr
 - [ ] Diagnostic and planning images available.
 ## SIGN OUT — before leaving OR
 - [ ] Procedure performed verbally confirmed.
+- [ ] Adjunctive antiseptic lavage performed before wound closure.
 - [ ] Final instrument, needle and swab counts verbally confirmed.
 - [ ] Specimen identification and labeling verbally confirmed.
 - [ ] Drain, catheter and dressing requirements reviewed.
