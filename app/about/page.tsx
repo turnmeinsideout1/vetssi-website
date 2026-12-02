@@ -127,10 +127,17 @@ export default function AboutPage() {
             <div className="space-y-4 leading-relaxed">
               <p>
                 A recommendation that cannot be implemented is not much use. So
-                every protocol here states a standard, breaks it into practices
-                that an identified person performs at an identified moment,
-                assigns ownership, and ends with audit questions written to be
-                answered by watching rather than by asking.
+                each tool is designed for the place and moment it is used. The
+                posters belong in the locations they describe, and each activity
+                on them links to the protocol that explains how to carry it
+                out. The checklist is completed for
+                every patient at Sign In, Time Out and Sign Out.
+              </p>
+              <p>
+                Every protocol names its hospital location, perioperative phase
+                and responsible personnel. It sets out the critical control
+                points first, then the method in sequential stages, so a team
+                can see quickly what matters most and who is responsible for it.
               </p>
               <p>
                 The emphasis throughout is on finding the gap between what a
