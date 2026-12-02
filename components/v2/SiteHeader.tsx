@@ -11,6 +11,7 @@ const primaryNav = [
   { href: "/protocols", label: "Protocol Library" },
   { href: "/ssi-definitions", label: "SSI Definitions" },
   { href: "/about", label: "About" },
+  { href: "/contributors", label: "Contributors" },
 ];
 
 /** Shown in the mobile drawer: direct routes to each sheet and the retained tools. */
