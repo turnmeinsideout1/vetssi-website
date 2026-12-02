@@ -2,19 +2,21 @@
 //
 // Ties the posters to the Clinical Protocol Library and checks, at build
 // time, that every link resolves: a renamed sheet heading, a removed protocol,
-// a step anchor past the end of a protocol or a mistyped topic fails the build
+// a stage anchor that does not exist or a mistyped topic fails the build
 // instead of shipping a broken QR destination.
 import { topics, topicPath, type Topic } from "@/content/topics.mjs";
 import { posters } from "@/content/posters";
 import { instructionTasks } from "@/content/instructions";
-import { getProtocolBySlug } from "@/data/protocols";
+import { clinicalProtocols as protocolRegistry, legacyProtocols } from "@/content/protocol-library.mjs";
+import { getProtocolBySlug, protocols as legacyLibrary } from "@/data/protocols";
+import { clinicalProtocols, getClinicalProtocol, protocolAnchors } from "@/lib/clinical-protocols";
 import { getProcedure } from "@/lib/sheets";
 
 export { topicPath };
 
 const OTHER_LIVE_PATHS = new Set(["/ssi-definitions/surveillance"]);
 
-/** Approved external resources (brief §13: Dr Verwilghen's hand hygiene resources). */
+/** Approved external resources (Dr Verwilghen's hand hygiene resources). */
 const APPROVED_EXTERNAL = ["https://veterinaryhandhygiene.org/"];
 
 /** True for an absolute link to an approved external resource. */
@@ -22,9 +24,9 @@ export function isExternal(href: string) {
   return APPROVED_EXTERNAL.some((prefix) => href.startsWith(prefix));
 }
 
-/** The protocol slug an href points at, or null. */
+/** The revised protocol slug an href points at, or null (legacy archive links excluded). */
 function protocolOf(href: string): string | null {
-  const m = href.split("#")[0].match(/^\/protocols\/(.+)$/);
+  const m = href.split("#")[0].match(/^\/protocols\/([^/]+)$/);
   return m ? m[1] : null;
 }
 
@@ -43,25 +45,25 @@ function assertHref(owner: string, href: string) {
     }
     return;
   }
+  const legacy = path.match(/^\/protocols\/legacy\/(.+)$/);
+  if (legacy) {
+    if (!getProtocolBySlug(legacy[1]) || anchor) throw new Error(`${owner}: unknown legacy protocol link ${href}`);
+    return;
+  }
   const slug = protocolOf(href);
   if (slug) {
-    const p = getProtocolBySlug(slug);
+    const p = getClinicalProtocol(slug);
     if (!p) throw new Error(`${owner}: unknown protocol in ${href}`);
-    if (anchor) {
-      // Step anchors are rendered only on the plain step list (not audience tabs).
-      const step = anchor.match(/^step-([1-9]\d*)$/);
-      if (!step || p.audienceVersions || Number(step[1]) < 1 || Number(step[1]) > p.steps.length) {
-        throw new Error(`${owner}: unknown anchor in ${href}`);
-      }
-    }
+    if (anchor && !protocolAnchors(p).has(anchor)) throw new Error(`${owner}: unknown anchor in ${href}`);
     return;
   }
   if (!OTHER_LIVE_PATHS.has(path)) throw new Error(`${owner}: destination is not a known route: ${href}`);
 }
 
+/** Legacy (archived) protocol slugs, kept as internal mapping records. */
 function assertProtocols(owner: string, slugs: string[]) {
   for (const s of slugs) {
-    if (!getProtocolBySlug(s)) throw new Error(`${owner}: unknown protocol "${s}"`);
+    if (!getProtocolBySlug(s)) throw new Error(`${owner}: unknown legacy protocol "${s}"`);
   }
 }
 
@@ -74,12 +76,9 @@ function validate() {
     if (t.sheet) assertHref(owner, t.sheet);
     assertProtocols(owner, t.protocols);
     if (t.status !== "direct" && !t.note) throw new Error(`${owner}: a ${t.status} topic needs a note`);
-    // A gap has no protocol; everything else must lead to one or to an
-    // approved external resource (decisions 1, 3 and 4).
-    if ((t.status === "gap") === Boolean(protocolOf(t.href) || isExternal(t.href))) {
-      throw new Error(
-        `${owner}: ${t.status} topics ${t.status === "gap" ? "must not" : "must"} lead to a protocol or approved resource`,
-      );
+    // A gap has no protocol; everything else must lead to a revised protocol.
+    if ((t.status === "gap") === Boolean(protocolOf(t.href))) {
+      throw new Error(`${owner}: ${t.status} topics ${t.status === "gap" ? "must not" : "must"} lead to a protocol`);
     }
   }
   const used = new Set<string>();
@@ -99,12 +98,12 @@ function validate() {
       const owner = `poster ${p.slug} additional ${a.id}`;
       if (ids.has(a.id)) throw new Error(`poster ${p.slug}: duplicate activity id "${a.id}"`);
       ids.add(a.id);
-      assertProtocols(owner, [a.protocol]);
-      if (getProtocolBySlug(a.protocol)!.criticalControlPoints.length === 0) {
+      const protocol = getClinicalProtocol(a.protocol);
+      if (!protocol) throw new Error(`${owner}: unknown protocol "${a.protocol}"`);
+      if (protocol.criticalControlPoints.length === 0) {
         throw new Error(`${owner}: protocol has no critical control points to show`);
       }
       if (a.sheet) assertHref(owner, a.sheet);
-      if (a.external) assertHref(owner, a.external);
     }
     activityIds.set(p.slug, ids);
   }
@@ -126,6 +125,22 @@ function validate() {
       }
     }
   }
+  // Every revised protocol is reached from at least one clinical activity.
+  for (const p of clinicalProtocols) {
+    if (protocolPosters(p.slug).length === 0) throw new Error(`protocol ${p.slug} is not linked from any poster activity`);
+    for (const r of p.externalResources ?? []) assertHref(`protocol ${p.slug}`, r.href);
+  }
+  // The legacy map covers exactly the 47 archived protocols, and its stage
+  // anchors exist on the revised protocols.
+  const mapped = new Set(Object.keys(legacyProtocols));
+  for (const p of legacyLibrary) {
+    if (!mapped.delete(p.slug)) throw new Error(`legacy protocol ${p.slug} has no entry in content/protocol-library.mjs`);
+  }
+  if (mapped.size) throw new Error(`legacy map lists unknown protocols: ${Array.from(mapped).join(", ")}`);
+  for (const [slug, e] of Object.entries(legacyProtocols)) {
+    if (e.replacement) assertHref(`legacy ${slug}`, `/protocols/${e.replacement}${e.anchor ? `#${e.anchor}` : ""}`);
+  }
+  if (protocolRegistry.length !== clinicalProtocols.length) throw new Error("protocol registry and parsed protocols differ");
 }
 validate();
 
@@ -142,7 +157,7 @@ export function usedIn(protocolSlug: string): UsedIn[] {
       }
     }
     for (const a of p.additional ?? []) {
-      if (!a.external && a.protocol === protocolSlug) {
+      if (a.protocol === protocolSlug) {
         out.push({ label: `Poster ${p.number} · ${a.heading}`, href: `/posters/${p.slug}#${a.id}` });
       }
     }
@@ -163,7 +178,7 @@ export function sheetLinks(protocolSlug: string): { href: string; label: string 
       if (t?.sheet && protocolOf(t.href) === protocolSlug) hrefs.add(t.sheet);
     }
     for (const a of p.additional ?? []) {
-      if (a.sheet && !a.external && a.protocol === protocolSlug) hrefs.add(a.sheet);
+      if (a.sheet && a.protocol === protocolSlug) hrefs.add(a.sheet);
     }
   }
   return Array.from(hrefs, (href) => ({ href, label: destinationLabel(href) }));
@@ -171,7 +186,20 @@ export function sheetLinks(protocolSlug: string): { href: string; label: string 
 
 /** The check-marked actions of an additional activity: its protocol's Critical Control Points. */
 export function protocolControlPoints(protocolSlug: string): string[] {
-  return getProtocolBySlug(protocolSlug)!.criticalControlPoints;
+  return getClinicalProtocol(protocolSlug)!.criticalControlPoints;
+}
+
+/** Poster slugs, in poster order, with an activity that leads to this protocol. */
+export function protocolPosters(protocolSlug: string): string[] {
+  return posters
+    .filter(
+      (p) =>
+        p.activities.some((a) => {
+          const t = a.topic ? topicBySlug[a.topic] : undefined;
+          return Boolean(t && protocolOf(t.href) === protocolSlug);
+        }) || (p.additional ?? []).some((a) => a.protocol === protocolSlug),
+    )
+    .map((p) => p.slug);
 }
 
 /** Human label for where a link leads. */
@@ -184,10 +212,13 @@ export function destinationLabel(href: string) {
     const s = anchor ? p.sections.find((x) => x.id === anchor) : undefined;
     return s ? `${p.title}: ${s.heading}` : p.title;
   }
+  const legacy = path.match(/^\/protocols\/legacy\/(.+)$/);
+  if (legacy) return `${getProtocolBySlug(legacy[1])!.title} (legacy archive)`;
   const slug = protocolOf(href);
   if (slug) {
-    const title = getProtocolBySlug(slug)!.title;
-    return anchor ? `${title}: ${anchor.replace("step-", "step ")}` : title;
+    const p = getClinicalProtocol(slug)!;
+    const stage = anchor ? p.stages.find((s) => s.id === anchor) : undefined;
+    return stage ? `${p.title}: ${stage.heading}` : p.title;
   }
   if (path === "/ssi-definitions/surveillance") return "SSI Surveillance";
   return path;

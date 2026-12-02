@@ -72,7 +72,7 @@ export default function ProtocolCard({ protocol }: ProtocolCardProps) {
 
         {/* Link */}
         <Link
-          href={`/protocols/${protocol.slug}`}
+          href={`/protocols/legacy/${protocol.slug}`}
           className="inline-flex items-center gap-1.5 text-steel text-sm font-medium hover:text-navy transition-colors group"
         >
           View Protocol

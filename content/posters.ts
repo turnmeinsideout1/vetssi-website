@@ -27,24 +27,20 @@ export type PosterActivity = {
 
 /**
  * An activity shown online only. Its check-marked actions are the Critical
- * Control Points of `protocol`, read from data/protocols.ts, so no clinical
- * text is written here and the card always agrees with the protocol it links to.
+ * Control Points of `protocol`, read from the revised protocol source
+ * (lib/clinical-protocols.ts), so no clinical text is written here and the
+ * card always agrees with the protocol it links to.
  */
 export type AdditionalActivity = {
   /** Anchor id on the poster page. */
   id: string;
   heading: string;
-  /** data/protocols.ts slug: the View Protocol destination. */
+  /** Revised protocol slug (content/protocol-library.mjs): the View Protocol destination. */
   protocol: string;
   /** The matching procedure-sheet section, linked from the protocol sidebar. */
   sheet?: string;
   /** Short public note, e.g. that a dedicated protocol is in development. */
   publicNote?: string;
-  /**
-   * An approved external resource that replaces the protocol as the card's
-   * View Protocol destination. The key points still come from `protocol`.
-   */
-  external?: string;
 };
 
 export type Poster = {
@@ -284,8 +280,7 @@ export const posters: Poster[] = [
       {
         id: "surgical-hand-preparation",
         heading: "Surgical Hand Preparation",
-        protocol: "hand-hygiene",
-        external: "https://veterinaryhandhygiene.org/#protocols",
+        protocol: "surgical-hand-preparation",
         sheet: "/procedures/surgical-team-preparation#surgical-hand-preparation",
       },
     ],
@@ -356,20 +351,19 @@ export const posters: Poster[] = [
       {
         id: "gowning-and-gloving",
         heading: "Gowning and Gloving",
-        protocol: "glove-change-protocol",
+        protocol: "sterile-gowning-and-gloving",
         sheet: "/procedures/surgical-team-preparation#gowning-and-gloving",
-        publicNote: "A dedicated gowning and gloving protocol is in development.",
       },
       {
         id: "opening-packs-and-instrument-set-up",
         heading: "Opening Packs and Sterile Instrument Set-up",
-        protocol: "sterile-instrument-setup",
+        protocol: "sterile-instrument-set-up",
         sheet: "/procedures/intraoperative-measures#sterility-and-isolation",
       },
       {
         id: "draping",
         heading: "Draping",
-        protocol: "draping-technique",
+        protocol: "surgical-draping",
         sheet: "/procedures/intraoperative-measures#sterility-and-isolation",
       },
     ],

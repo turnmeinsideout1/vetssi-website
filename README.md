@@ -8,7 +8,8 @@ educational resource organised as two practical tools:
   activities (including Additional Clinical Activities not on the printed
   poster) and a View Protocol link per activity.
 
-They sit on a shared foundation: the 47-protocol Clinical Protocol Library,
+They sit on a shared foundation: the Clinical Protocol Library (22 revised
+protocols, with the 47 legacy protocols archived),
 five procedure sheets adapted from procedures developed at Clinica Vezzoni,
 and the SSI Definitions, Wound Classification and Surveillance framework.
 The plan and the decisions behind it are in
@@ -17,10 +18,11 @@ The plan and the decisions behind it are in
 then simplified (the standalone Sequential Instructions section was retired):
 [docs/simplification-step1-mapping.md](docs/simplification-step1-mapping.md)
 and [docs/simplification-clinical-review.md](docs/simplification-clinical-review.md).
+The revised protocols and their mapping are described in
+[docs/VetSSI-Protocols-V2-Implementation-Report.md](docs/VetSSI-Protocols-V2-Implementation-Report.md).
 
-> **Branch `vetssi-org-preview` is a private review preview.** The sheets,
-> checklist and posters are drafts pending clinical approval, and the legacy
-> protocols are labelled as under clinical review. Do not publish, push to a public remote, or
+> **Branch `vetssi-org-preview` is a private review preview.** The protocols,
+> sheets, checklist and posters are drafts pending clinical approval. Do not publish, push to a public remote, or
 > change DNS without authorisation. See [DOMAIN_MIGRATION.md](DOMAIN_MIGRATION.md).
 
 ## Running it
@@ -55,8 +57,13 @@ content/downloads.ts    Static download paths
 lib/catalog.ts          Build-time validation of every topic/poster/instruction
                         link, and "used in" helpers
 next.config.mjs         Redirects, topic links, checklist-PDF freshness check
-data/protocols.ts       The 47 V1 protocols, restored unchanged from `main`
-data/pathways.ts, data/roles.ts   Labels and filters for the protocol library
+docs/VetSSI-Protocols-V2/ The 22 revised protocols (authoritative source,
+                        parsed at build time; internal notes below each
+                        file's `---` rule are never published)
+content/protocol-library.mjs  Protocol registry, legacy map and legacy redirects
+lib/clinical-protocols.ts     Strict build-time parser for the revised protocols
+data/protocols.ts       The 47 legacy (V1) protocols, archived unchanged
+data/pathways.ts, data/roles.ts   Labels and filters for the legacy archive
 data/                   SSI Definitions framework (preserved)
 public/downloads/       Poster PNGs, checklist PDF (+ hash manifest); the poster
                         ZIP is generated and git-ignored
@@ -65,8 +72,9 @@ content/ARCHIVED.md     What else is in content/ and why it is unpublished
 ```
 
 Routes: `/`, `/checklist`, `/posters`, `/posters/<slug>` (6),
-`/protocols`, `/protocols/<slug>` (47, original vetssi.com
-URLs), `/t/<slug>` (topic redirects), `/procedures`, `/procedures/<slug>` (5),
+`/protocols`, `/protocols/<slug>` (22 revised protocols),
+`/protocols/legacy`, `/protocols/legacy/<slug>` (47, archived; the old
+`/protocols/<legacy-slug>` URLs redirect), `/t/<slug>` (topic redirects), `/procedures`, `/procedures/<slug>` (5),
 `/ssi-definitions/**` (preserved), `/about`, `/contributors`, and `/review`
 (preview only). `/instructions` redirects to `/posters`.
 
@@ -74,10 +82,10 @@ URLs), `/t/<slug>` (topic redirects), `/procedures`, `/procedures/<slug>` (5),
 
 Every printed poster activity has a topic link, e.g. `vetssi.com/t/skin-prep`,
 served as a 307 redirect to the current destination in `content/topics.mjs`:
-the most appropriate protocol (a `#step-N` anchor where one protocol covers
-several activities). The activity's View Protocol link uses the same URL.
-Gap topics (no protocol yet) keep an interim destination and their card shows
-"Protocol in development". Printed
+the revised protocol for the activity (a `#stage-N` anchor where one protocol
+covers several activities). The activity's View Protocol link uses the same URL.
+A gap topic (no protocol yet; none at present) keeps an interim destination
+and its card shows "Protocol in development". Printed
 QR codes should encode these URLs, never a destination directly. To change
 where a code leads (for example when a closure protocol is written), change
 the topic's `href`. The build fails if any destination route, `#anchor` or

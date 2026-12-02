@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { procedures } from "@/lib/sheets";
 import { posters } from "@/content/posters";
-import { protocols } from "@/data/protocols";
+import { clinicalProtocols } from "@/lib/clinical-protocols";
 import { coreDefinitions } from "@/data/ssi-definitions";
 import { SITE_URL } from "@/lib/site";
 
@@ -43,9 +43,10 @@ const posterRoutes: MetadataRoute.Sitemap = posters.map((p) => ({
   priority: 0.9,
 }));
 
-// Restored at their original vetssi.com URLs. /t/<topic> links are redirects
+// The revised protocols. The legacy archive (/protocols/legacy) is noindex and
+// not listed. /t/<topic> links are redirects
 // and are deliberately not listed.
-const protocolRoutes: MetadataRoute.Sitemap = protocols.map((p) => ({
+const protocolRoutes: MetadataRoute.Sitemap = clinicalProtocols.map((p) => ({
   url: `${SITE_URL}/protocols/${p.slug}`,
   lastModified: new Date(),
   changeFrequency: "monthly",

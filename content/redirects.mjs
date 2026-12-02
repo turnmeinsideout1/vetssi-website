@@ -2,9 +2,10 @@
 //
 // Two generations of routes are retired:
 //   - V1 (production vetssi.com, `main`): /contamination-pathways, /videos,
-//     /resources and /roles. The 47 V1 protocols at /protocols/<slug> are NOT
-//     retired: they are live again as the Clinical Protocol Library
-//     (decision D1, docs/phase-b-architecture-proposal.md).
+//     /resources and /roles. The 47 V1 protocols are archived at
+//     /protocols/legacy/<slug>; their old /protocols/<slug> URLs redirect to
+//     the revised protocol that replaces them, or to the archived page
+//     (content/protocol-library.mjs).
 //   - V2 (`v2` preview): 12 protocols, the pathway stages, /mosaic, /roles,
 //     /search, /resources/* and /contributors.
 //
@@ -25,6 +26,13 @@ const PROCEDURE_SLUGS = [
   "postoperative-measures",
 ];
 
+import {
+  buildLegacyProtocolRedirects,
+  clinicalProtocols,
+  legacyProtocols,
+  legacyProtocolPath,
+} from "./protocol-library.mjs";
+
 const LIVE_PATHS = new Set([
   "/",
   "/about",
@@ -37,6 +45,10 @@ const LIVE_PATHS = new Set([
   "/ssi-definitions/core",
   "/ssi-definitions/wound-classification",
   "/ssi-definitions/surveillance",
+  "/protocols",
+  "/protocols/legacy",
+  ...clinicalProtocols.map((p) => `/protocols/${p.slug}`),
+  ...Object.keys(legacyProtocols).map(legacyProtocolPath),
 ]);
 
 const sheet = (slug, section) => `/procedures/${slug}${section ? `#${section}` : ""}`;
@@ -46,7 +58,7 @@ const POSTOP = "postoperative-measures";
 const INSTRUMENTS = "instrument-cleaning-sterilization";
 const SURVEILLANCE = "/ssi-definitions/surveillance";
 
-/** Retired /protocols/<slug> -> destination. V2-only slugs; the 47 V1 slugs are live again. */
+/** Retired /protocols/<slug> -> destination. V2-preview-only slugs (the V1 slugs are in protocol-library.mjs). */
 const protocolMap = {
   // ── V2-only (9) ──────────────────────────────────────────────────────────
   "patient-assessment-planning": sheet(PATIENT, "assessment"),
@@ -92,11 +104,15 @@ export function buildRedirects() {
       destination,
       permanent: true,
     })),
+    ...buildLegacyProtocolRedirects(),
     ...sectionRedirects,
   ];
 
   const sources = new Set(redirects.map((r) => r.source));
+  if (sources.size !== redirects.length) throw new Error("Duplicate redirect source");
   for (const r of redirects) {
+    // A redirect would silently hide a live page (e.g. a new protocol slug).
+    if (LIVE_PATHS.has(r.source)) throw new Error(`Redirect hides a live page: ${r.source}`);
     const destPath = r.destination.split("#")[0];
     if (destPath === r.source) throw new Error(`Redirect loop: ${r.source}`);
     if (sources.has(destPath)) throw new Error(`Redirect chain: ${r.source} -> ${destPath}`);

@@ -59,7 +59,7 @@ export default function SiteFooter() {
               derive from a published consensus. */}
           <div className="max-w-3xl space-y-2">
             <p className="text-sm text-[#F0C98A] leading-relaxed">
-              The procedure sheets and the surgical safety checklist are drafts
+              The clinical protocols, procedure sheets and surgical safety checklist are drafts
               pending clinical approval and should not yet be treated as
               finalized clinical procedures.
             </p>

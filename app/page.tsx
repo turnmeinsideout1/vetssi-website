@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { ArrowRight, ClipboardCheck, Download, Hospital, Library } from "lucide-react";
-import { protocols } from "@/data/protocols";
+import { clinicalProtocols as protocols } from "@/lib/clinical-protocols";
 import { posters } from "@/content/posters";
 import { CHECKLIST_PDF } from "@/content/downloads";
 import { SOURCE } from "@/data/ssi-definitions";
@@ -209,8 +209,8 @@ export default function HomePage() {
             </p>
             <p className="text-text-muted">
               The procedure sheets and checklist are adapted from procedures developed at Clinica Vezzoni. The
-              procedure sheets, checklist and posters are drafts pending clinical approval,
-              and the legacy protocols are under clinical review.{" "}
+              clinical protocols, procedure sheets, checklist and posters are drafts pending clinical
+              approval.{" "}
               <Link href="/about" className="text-steel underline underline-offset-2">
                 About VetSSI
               </Link>

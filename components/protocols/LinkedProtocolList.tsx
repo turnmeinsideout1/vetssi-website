@@ -33,7 +33,7 @@ export default function LinkedProtocolList({
         return (
           <li key={p.slug}>
             <Link
-              href={`/protocols/${p.slug}`}
+              href={`/protocols/legacy/${p.slug}`}
               className="flex items-center gap-4 py-3 group hover:bg-cream transition-colors px-2 -mx-2"
             >
               <span

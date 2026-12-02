@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { protocols as legacyLibrary } from "@/data/protocols";
+import { legacyDestination, legacyProtocolPath, legacyProtocols } from "@/content/protocol-library.mjs";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { checklist, formatRevisionDate, getReviewNotes, procedures, statusLabel } from "@/lib/sheets";
@@ -113,9 +115,9 @@ export default function ReviewPage() {
             </p>
             <p>
               Each QR label has a stable topic link, also used by the activity&rsquo;s View Protocol link. The
-              destinations below can change without reprinting a poster. Partial means the protocol does not cover
-              every poster action; gap means there is no protocol and the card shows &ldquo;Protocol in
-              development&rdquo;. CR numbers refer to docs/simplification-clinical-review.md.
+              destinations below can change without reprinting a poster. Each leads to a revised (V2) protocol;
+              partial means a poster action is not fully addressed by it. CR numbers refer to
+              docs/simplification-clinical-review.md; see also docs/VetSSI-Protocols-V2-Implementation-Report.md.
             </p>
           </div>
           <div className="overflow-x-auto border border-warm-gray bg-white">
@@ -153,6 +155,43 @@ export default function ReviewPage() {
           </div>
         </section>
 
+        <section aria-labelledby="legacy-review" className="mt-16">
+          <h2 id="legacy-review" className="font-serif text-3xl text-navy mb-3">Legacy protocols</h2>
+          <p className="max-w-3xl text-sm leading-relaxed text-text-muted mb-6">
+            The 47 legacy protocols are archived unchanged. Their old URLs redirect (307) to the revised protocol
+            shown, or to the archived page where no revised protocol covers the topic yet. Two old URLs
+            (sterile-field-maintenance, ssi-surveillance) are now served by the revised protocol of the same name.
+          </p>
+          <div className="overflow-x-auto border border-warm-gray bg-white">
+            <table className="w-full text-sm text-left">
+              <caption className="sr-only">Legacy protocols and their revised replacements</caption>
+              <thead className="bg-cream text-text-muted">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-medium">Legacy protocol</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Status</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Old URL now leads to</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-warm-gray align-top">
+                {legacyLibrary.map((lp) => {
+                  const e = legacyProtocols[lp.slug];
+                  return (
+                    <tr key={lp.slug}>
+                      <th scope="row" className="px-4 py-3 font-normal">
+                        <Link href={legacyProtocolPath(lp.slug)} className="text-steel underline underline-offset-2">
+                          {lp.title}
+                        </Link>
+                      </th>
+                      <td className="px-4 py-3 capitalize">{e.status}</td>
+                      <td className="px-4 py-3">{destinationLabel(legacyDestination(lp.slug))}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         <section aria-labelledby="instruction-review" className="mt-16">
           <h2 id="instruction-review" className="font-serif text-3xl text-navy mb-3">
             Former sequential instructions
@@ -176,7 +215,7 @@ export default function ReviewPage() {
                   const src =
                     task.source.kind === "sheet"
                       ? task.source.sections.map((id) => `/procedures/${task.source.slug}#${id}`)
-                      : [`/protocols/${task.source.slug}`];
+                      : [`/protocols/legacy/${task.source.slug}`];
                   return (
                     <tr key={task.slug}>
                       <th scope="row" className="px-4 py-3 font-normal">{task.title}</th>
