@@ -47,7 +47,8 @@ content/posters.ts      Six posters: verbatim poster text + release metadata
 content/instructions.ts Sequential-instruction index (points at existing text)
 content/downloads.ts    Static download paths
 lib/catalog.ts          Build-time validation of every topic/poster/instruction
-                        link, "used in" helpers, checklist-PDF freshness check
+                        link, and "used in" helpers
+next.config.mjs         Redirects, topic links, checklist-PDF freshness check
 data/protocols.ts       The 47 V1 protocols, restored unchanged from `main`
 data/pathways.ts, data/roles.ts   Labels and filters for the protocol library
 data/                   SSI Definitions framework (preserved)
@@ -79,8 +80,9 @@ The poster ZIP is rebuilt by `predev` and `prebuild`. The checklist PDF is
 rendered from the `/checklist` print view by headless Chrome or Edge and
 committed together with `public/downloads/checklist-pdf.json`, which records a
 hash of the checklist source and its release metadata. A production build
-fails if the checklist changed since the PDF was rendered: run
-`npm run checklist-pdf` against a running site and commit the result.
+fails (in `next.config.mjs`) if the checklist changed since the PDF was
+rendered: run `npm run checklist-pdf` against `npm run dev` and commit the
+result.
 
 ### Editing a sheet
 

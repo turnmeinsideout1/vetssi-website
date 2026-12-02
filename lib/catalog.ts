@@ -9,10 +9,6 @@ import { posters } from "@/content/posters";
 import { instructionTasks } from "@/content/instructions";
 import { getProtocolBySlug } from "@/data/protocols";
 import { getProcedure } from "@/lib/sheets";
-import { CHECKLIST_PDF, CHECKLIST_PDF_MANIFEST } from "@/content/downloads";
-import { checklistSourceHash } from "@/scripts/checklist-hash.mjs";
-import fs from "node:fs";
-import path from "node:path";
 
 export { topicPath };
 
@@ -76,30 +72,6 @@ function validate() {
   }
 }
 validate();
-
-/**
- * The checklist PDF must have been rendered from the current checklist source
- * (scripts/render-checklist-pdf.mjs). Fails a production build when it is
- * missing or stale; in development it only warns, so the PDF can be rendered
- * from the dev server.
- */
-function assertChecklistPdf() {
-  const root = process.cwd();
-  const pdf = path.join(root, "public", CHECKLIST_PDF);
-  const manifest = path.join(root, CHECKLIST_PDF_MANIFEST);
-  let problem: string | null = null;
-  if (!fs.existsSync(pdf) || !fs.existsSync(manifest)) {
-    problem = "the checklist PDF has not been rendered";
-  } else {
-    const { sourceHash } = JSON.parse(fs.readFileSync(manifest, "utf8"));
-    if (sourceHash !== checklistSourceHash(root)) problem = "the checklist changed since its PDF was rendered";
-  }
-  if (!problem) return;
-  const message = `Checklist download: ${problem}. Run \`npm run checklist-pdf\` against a running site and commit the result.`;
-  if (process.env.NODE_ENV === "production") throw new Error(message);
-  console.warn(message);
-}
-assertChecklistPdf();
 
 export type UsedIn = { label: string; href: string; kind: "poster" | "instruction" };
 
