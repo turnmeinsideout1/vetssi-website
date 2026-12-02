@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, DM_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import "./globals.css";
 import SiteHeader from "@/components/v2/SiteHeader";
@@ -7,18 +7,29 @@ import SiteFooter from "@/components/v2/SiteFooter";
 import PreviewBanner from "@/components/v2/PreviewBanner";
 import { SITE_URL, isPublicRelease } from "@/lib/site";
 
-const cormorant = Cormorant_Garamond({
+// Self-hosted (latin subset, SIL Open Font License; see app/fonts/OFL-*.txt).
+// next/font/google fetched them at build time and Google Fonts intermittently
+// returns extensionless file URLs that Next 14 cannot handle, failing the build.
+const cormorant = localFont({
   variable: "--font-cormorant",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  src: [
+    { path: "./fonts/CormorantGaramond-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/CormorantGaramond-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/CormorantGaramond-600.woff2", weight: "600", style: "normal" },
+  ],
   display: "swap",
+  fallback: ["Georgia", "serif"],
 });
 
-const dmSans = DM_Sans({
+const dmSans = localFont({
   variable: "--font-dm-sans",
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
+  src: [
+    { path: "./fonts/DMSans-300.woff2", weight: "300", style: "normal" },
+    { path: "./fonts/DMSans-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/DMSans-500.woff2", weight: "500", style: "normal" },
+  ],
   display: "swap",
+  fallback: ["system-ui", "sans-serif"],
 });
 
 const DESCRIPTION =
