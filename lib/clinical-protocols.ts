@@ -17,7 +17,12 @@ import { clinicalProtocols as registry, V2_DIR, type ClinicalProtocolEntry } fro
  * build rather than being dropped or rendered wrongly.
  */
 
-const DIR = path.join(process.cwd(), V2_DIR);
+// Literal path segments: Next's output file tracing cannot resolve an imported
+// constant here and would then bundle the whole project into the server function.
+const DIR = path.join(process.cwd(), "docs", "VetSSI-Protocols-V2");
+if (path.relative(process.cwd(), DIR).split(path.sep).join("/") !== V2_DIR) {
+  throw new Error(`lib/clinical-protocols.ts reads ${DIR}, but the registry says ${V2_DIR}`);
+}
 
 /** The agreed seven-section structure, in order. */
 export const SECTIONS = [
