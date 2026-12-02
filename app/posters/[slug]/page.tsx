@@ -35,7 +35,7 @@ export default function PosterPage({ params }: { params: { slug: string } }) {
   const i = posters.indexOf(poster);
   const prev = posters[i - 1];
   const next = posters[i + 1];
-  let n = 0;
+  let n = poster.leadNumbered ? 1 : 0;
 
   return (
     <article>
@@ -86,8 +86,13 @@ export default function PosterPage({ params }: { params: { slug: string } }) {
           <div className="space-y-5">
             <h2 className="eyebrow text-steel">Activities on the poster</h2>
             {poster.lead ? (
-              <p className="font-serif text-2xl sm:text-3xl text-navy leading-snug border-l-[3px] border-steel pl-5 py-1">
-                {poster.lead}
+              <p className="font-serif text-2xl sm:text-3xl text-navy leading-snug border-l-[3px] border-steel pl-5 py-1 flex items-baseline gap-3">
+                {poster.leadNumbered ? (
+                  <span className="font-sans text-sm font-semibold text-white bg-navy w-7 h-7 inline-flex items-center justify-center shrink-0">
+                    1
+                  </span>
+                ) : null}
+                <span>{poster.lead}</span>
               </p>
             ) : null}
             {poster.activities.map((a) => (

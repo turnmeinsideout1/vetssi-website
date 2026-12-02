@@ -449,3 +449,26 @@ Run against the production build (`next build`, then `next start`), with fresh s
    - `DOMAIN_MIGRATION.md` describes vetssi.org as the planned canonical domain, "prepared, NOT activated".
    - No domain or DNS settings were changed in this work.
    - **Confirmed by the owner (2 December 2026):** vetssi.org should be attached to the preview site. An HTTPS certificate is still to be provisioned.
+
+## 12. Addendum: revised poster artwork (2 December 2026)
+
+The six posters were replaced with the revised artwork in `posters/revised/` and are now at revision 0.2. The site's poster text was re-transcribed from the new artwork. Activity headings keep the site's title case. Changes:
+
+| Poster | Change on the artwork | Site mapping |
+|---|---|---|
+| 1 | "Store and Maintain" split into **Store** and **Maintain**. Store: "Maintain packaging integrity and prevent damage." replaces "Check packaging integrity and expiration before use." Maintain adds "Monitor and maintain equipment according to the manufacturer's recommendations." Sterilise ends "…before release." | Store → new topic `/t/storage`; Maintain → `/t/traceability`. Both lead to Protocol 01, Stage 5. Maintain is *partial*: Protocol 01 does not cover steriliser or equipment maintenance. |
+| 2 | New closing statement: "Before entering, ask yourself whether your presence is necessary." | No mapping change |
+| 3 | New closing statement: "Patient preparation reduces contamination and the risk of SSI." | No mapping change |
+| 4 | "Before entering, ask yourself whether your presence is necessary." is now numbered item 01. New closing statement. | Shown as numbered item 1; activities are numbered from 2 |
+| 5 | Surgical Team Discipline is no longer an activity. "Surgical team discipline supports a safe and controlled operating environment." is now the closing statement. | Now an Additional Clinical Activity linked to Protocol 15. `/t/team-discipline` stays live. |
+| 6 | New objective and five new activities: **Protect the Surgical Site** (revised checks), **Monitor the Incision**, **Manage Activity**, **Provide Ongoing Care** and **Ensure Follow-up**. Postoperative Monitoring, Discharge Preparation and Continue Active Surveillance After Discharge were removed. New closing statement. | Protect → 19. Monitor the Incision → 20, Stage 3. Manage Activity → new topic `/t/activity-management` → 20, Stage 2 (*partial*: the poster's examples are not in a protocol). Provide Ongoing Care → `/t/owner-instructions` → 21 (*partial*: no revised protocol covers analgesia). Ensure Follow-up → `/t/active-surveillance` → 22, Stage 2. |
+
+**Counts.** There are now 34 activities: 29 printed and 5 additional. All 22 revised protocols are still linked from at least one activity. All existing `/t/` routes are kept.
+
+**For review:**
+
+- **Stale "Associated poster activities".** The supplied protocol files still give the earlier activity names for Protocols 01, 15, 19, 20, 21 and 22. The source files were not edited. The site's "Clinical activities" sidebar lists the current links.
+- **Location QR codes.** The revised artwork has one location-level QR code per poster ("Access the Clinical Protocol" or "VetSSI Activity Page") instead of one per activity. Its destination is not yet decided; the codes in the artwork are still placeholders.
+- **Poster 6 wording.**
+  - Poster 6 no longer mentions hand hygiene around wound care, the recovery app or active surveillance.
+  - Its recheck example, "10–14 days", matches the site's surveillance timeline. Protocol 22 does not give a recheck day.

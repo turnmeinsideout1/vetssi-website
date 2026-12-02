@@ -108,7 +108,9 @@ function validate() {
     activityIds.set(p.slug, ids);
   }
   for (const t of topics) {
-    if (!used.has(t.slug)) throw new Error(`topic ${t.slug} is not used on any poster`);
+    if (used.has(t.slug) === Boolean(t.offPoster)) {
+      throw new Error(`topic ${t.slug}: ${t.offPoster ? "marked offPoster but used on a poster" : "not used on any poster"}`);
+    }
   }
   for (const task of instructionTasks) {
     const owner = `instruction ${task.slug}`;

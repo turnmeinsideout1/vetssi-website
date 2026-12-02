@@ -23,6 +23,10 @@
 // `publicNote` is shown on the activity card: short and factual.
 // `protocols` lists the legacy (archived) protocols the topic previously drew
 // on, kept as an internal mapping record.
+// `offPoster` marks a stable route kept live after its activity left the
+// printed poster (it is still reached from an Additional Clinical Activity).
+// `qr` records whether the previous artwork printed a per-activity QR code; the
+// revised artwork (2 December 2026) has one location QR code per poster.
 
 /**
  * @typedef {{
@@ -35,6 +39,7 @@
  *   note?: string,
  *   publicNote?: string,
  *   protocols: string[],
+ *   offPoster?: boolean,
  * }} Topic
  */
 
@@ -66,8 +71,14 @@ export const topics = [
     protocols: ["instrument-sterility"] },
   { slug: "sterilisation", label: "Sterilisation", qr: true, href: protocol(P01, "stage-4"), status: "direct",
     sheet: sheet(INSTRUMENTS, "sterilization"), protocols: ["instrument-sterility", "sterility-readiness-check"] },
-  { slug: "traceability", label: "Traceability", qr: true, href: protocol(P01, "stage-5"), status: "direct",
-    sheet: sheet(INSTRUMENTS, "storage-and-use"), protocols: ["instrument-sterility"] },
+  { slug: "storage", label: "Storage", qr: false, href: protocol(P01, "stage-5"), status: "direct",
+    sheet: sheet(INSTRUMENTS, "storage-and-use"),
+    note: "Poster 1 activity Store (revised artwork splits Store and Maintain).",
+    protocols: ["instrument-sterility"] },
+  { slug: "traceability", label: "Traceability", qr: true, href: protocol(P01, "stage-5"), status: "partial",
+    sheet: sheet(INSTRUMENTS, "storage-and-use"),
+    note: "Poster 1 activity Maintain. Poster: monitor and maintain equipment according to the manufacturer's recommendations. Protocol 01 covers instrument lubrication and records, not steriliser or equipment maintenance.",
+    protocols: ["instrument-sterility"] },
 
   // ── Poster 2: Surgical Changing Area ─────────────────────────────────────
   { slug: "surgical-clothing", label: "Surgical Clothing", qr: true, href: protocol(P02, "stage-1"), status: "direct",
@@ -123,16 +134,27 @@ export const topics = [
     note: "Same protocol as the patient preparation Prophylaxis topic; this one opens at Stage 3 (Maintain coverage).",
     protocols: ["antimicrobial-prophylaxis-plan", "antimicrobial-prophylaxis"] },
   { slug: "team-discipline", label: "Surgical Team Discipline", qr: false, href: protocol("surgical-team-discipline"), status: "direct",
-    sheet: sheet(INTRAOP, "or-discipline"), protocols: ["or-behavior-rules", "contamination-event-response"] },
+    sheet: sheet(INTRAOP, "or-discipline"), offPoster: true,
+    note: "The revised Poster 5 prints this as its closing statement; it is an Additional Clinical Activity on the site.",
+    protocols: ["or-behavior-rules", "contamination-event-response"] },
 
   // ── Poster 6: Postoperative Care (Recovery and Hospitalisation) ──────────
   { slug: "wound-protection", label: "Wound Protection", qr: true, href: protocol("postoperative-wound-protection"), status: "direct",
     sheet: sheet(POSTOP, "wound-protection"), protocols: ["wound-management", "patient-self-trauma-prevention"] },
-  { slug: "recovery-support", label: "Recovery Support", qr: true, href: protocol("postoperative-recovery-and-monitoring"), status: "direct",
-    sheet: sheet(POSTOP, "recovery"), protocols: ["incision-monitoring", "recovery-room-hygiene", "cage-ward-hygiene"] },
-  { slug: "owner-instructions", label: "Owner Instructions", qr: true, href: protocol("owner-education-and-discharge"), status: "direct",
-    sheet: sheet(POSTOP, "discharge-and-follow-up"), protocols: ["owner-discharge-instructions", "follow-up-schedule"] },
-  { slug: "active-surveillance", label: "Active Surveillance", qr: false, href: protocol("ssi-surveillance"), status: "direct",
+  { slug: "recovery-support", label: "Recovery Support", qr: true, href: protocol("postoperative-recovery-and-monitoring", "stage-3"), status: "direct",
+    sheet: sheet(POSTOP, "recovery"),
+    note: "Poster 6 activity Monitor the Incision. Owner instruction on home monitoring is in Protocol 21.",
+    protocols: ["incision-monitoring", "recovery-room-hygiene", "cage-ward-hygiene"] },
+  { slug: "activity-management", label: "Activity Management", qr: false, href: protocol("postoperative-recovery-and-monitoring", "stage-2"), status: "partial",
+    sheet: sheet(POSTOP, "discharge-and-follow-up"),
+    note: "Poster 6 activity Manage Activity. Protocol 20 sets procedure-specific activity restrictions; the poster's examples (leash-only, avoiding jumping and running) are not in any protocol.",
+    protocols: ["owner-discharge-instructions"] },
+  { slug: "owner-instructions", label: "Owner Instructions", qr: true, href: protocol("owner-education-and-discharge"), status: "partial",
+    sheet: sheet(POSTOP, "discharge-and-follow-up"),
+    note: "Poster 6 activity Provide Ongoing Care. Poster: appropriate analgesia and supportive care. No revised protocol covers analgesia; Protocol 21 covers reinforcing instructions.",
+    protocols: ["owner-discharge-instructions", "follow-up-schedule"] },
+  { slug: "active-surveillance", label: "Active Surveillance", qr: false, href: protocol("ssi-surveillance", "stage-2"), status: "direct",
+    note: "Poster 6 activity Ensure Follow-up. Poster example 10\u201314 days matches the site's surveillance timeline; Protocol 22 gives no recheck day.",
     protocols: ["ssi-surveillance", "follow-up-schedule"] },
 ];
 

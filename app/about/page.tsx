@@ -163,15 +163,18 @@ export default function AboutPage() {
                 measurement that hold the rest together.
               </p>
               <p>
-                Every practice on this site names who performs it, who oversees
-                it and who supports it, stored as structured data so that{" "}
+                Each clinical protocol names the personnel responsible for it,
+                and each poster is organised around the location where that
+                part of the team works, from instrument processing to
+                postoperative care. The{" "}
                 <Link
-                  href="/roles"
+                  href="/checklist"
                   className="text-steel underline underline-offset-2"
                 >
-                  any team member can see their own responsibilities
+                  Surgical Safety Checklist
                 </Link>{" "}
-                across the whole pathway.
+                brings the whole team together for each patient at Sign In,
+                Time Out and Sign Out.
               </p>
               <p>
                 One practice underpins all the others: that anybody in the room,

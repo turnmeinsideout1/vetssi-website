@@ -35,7 +35,7 @@ export const instructionTasks: InstructionTask[] = [
       sections: ["cleaning", "pack-preparation", "sterilization", "storage-and-use"],
     },
     protocols: ["instrument-sterility", "sterility-readiness-check"],
-    reachedFrom: ["clean", "inspect", "package", "sterilise", "store-and-maintain"].map((activity) => ({
+    reachedFrom: ["clean", "inspect", "package", "sterilise", "store", "maintain"].map((activity) => ({
       poster: "instrument-processing",
       activity,
     })),
@@ -121,6 +121,9 @@ export const instructionTasks: InstructionTask[] = [
     title: "Owner discharge",
     source: { kind: "sheet", slug: "postoperative-measures", sections: ["discharge-and-follow-up"] },
     protocols: ["owner-discharge-instructions", "follow-up-schedule"],
-    reachedFrom: [{ poster: "recovery", activity: "discharge-preparation" }],
+    reachedFrom: [
+      { poster: "recovery", activity: "provide-ongoing-care" },
+      { poster: "recovery", activity: "ensure-follow-up" },
+    ],
   },
 ];

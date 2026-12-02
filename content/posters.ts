@@ -55,6 +55,8 @@ export type Poster = {
   image: { src: string; width: number; height: number };
   /** A central message printed above the activities, if any. */
   lead?: string;
+  /** The lead is printed as numbered item 1 (activities are then numbered from 2). */
+  leadNumbered?: boolean;
   activities: PosterActivity[];
   /** A closing statement printed below the activities, if any. */
   closing?: string;
@@ -71,13 +73,13 @@ export type Poster = {
 };
 
 const DRAFT = {
-  revision: "0.1",
-  revisionDate: "2026-12-01",
+  revision: "0.2",
+  revisionDate: "2026-12-02",
   status: "draft" as const,
   approval: null,
 };
 
-const img = (file: string, width = 1199, height = 1312) => ({
+const img = (file: string, width = 1024, height = 1536) => ({
   src: `/downloads/posters/${file}`,
   width,
   height,
@@ -127,18 +129,24 @@ export const posters: Poster[] = [
         topic: "sterilisation",
         checks: [
           "Use a validated sterilisation cycle (e.g., steam/autoclave).",
-          "Verify cycle parameters and required indicators (e.g., chemical and biologic) before releasing instruments for use.",
+          "Verify cycle parameters and required indicators (e.g., chemical and biologic) before release.",
         ],
       },
       {
-        id: "store-and-maintain",
-        heading: "Store and Maintain",
+        id: "store",
+        heading: "Store",
+        numbered: true,
+        topic: "storage",
+        checks: ["Store in a clean, dry, protected area.", "Maintain packaging integrity and prevent damage."],
+      },
+      {
+        id: "maintain",
+        heading: "Maintain",
         numbered: true,
         topic: "traceability",
         checks: [
-          "Store in a clean, dry, protected area.",
-          "Check packaging integrity and expiration before use.",
-          "Document sterilisation cycles and maintain load records (traceability).",
+          "Document sterilisation cycles and load records (traceability).",
+          "Monitor and maintain equipment according to the manufacturer’s recommendations.",
         ],
       },
     ],
@@ -182,6 +190,7 @@ export const posters: Poster[] = [
         checks: ["Check cap and mask fit in a mirror."],
       },
     ],
+    closing: "Before entering, ask yourself whether your presence is necessary.",
     ...DRAFT,
   },
   {
@@ -243,6 +252,7 @@ export const posters: Poster[] = [
         checks: ["Prevent perioperative hypothermia."],
       },
     ],
+    closing: "Patient preparation reduces contamination and the risk of SSI.",
     ...DRAFT,
   },
   {
@@ -253,6 +263,7 @@ export const posters: Poster[] = [
     objective: "A controlled environment reduces the risk of SSI.",
     image: img("04-theatre-entrance-DRAFT.png"),
     lead: "Before entering, ask yourself whether your presence is necessary.",
+    leadNumbered: true,
     activities: [
       {
         id: "limit-personnel",
@@ -276,6 +287,7 @@ export const posters: Poster[] = [
         checks: ["Wear clean, dedicated theatre footwear.", "Keep footwear in the theatre area."],
       },
     ],
+    closing: "A controlled theatre environment supports asepsis and reduces the risk of SSI.",
     additional: [
       {
         id: "surgical-hand-preparation",
@@ -292,7 +304,7 @@ export const posters: Poster[] = [
     title: "Operating Theatre",
     location: "Operating theatre",
     objective: "Key practices to reduce the risk of SSI.",
-    image: img("05-operating-theatre-DRAFT.png", 1122, 1402),
+    image: img("05-operating-theatre-DRAFT.png"),
     activities: [
       {
         id: "protect-the-sterile-field",
@@ -335,19 +347,16 @@ export const posters: Poster[] = [
           "Redose according to the approved protocol.",
         ],
       },
+    ],
+    closing: "Surgical team discipline supports a safe and controlled operating environment.",
+    additional: [
       {
+        // Printed as an activity on the previous artwork; now the poster's closing statement.
         id: "surgical-team-discipline",
         heading: "Surgical Team Discipline",
-        numbered: false,
-        topic: "team-discipline",
-        checks: [
-          "Identify and immediately address any breach of asepsis.",
-          "Minimize distractions and unnecessary conversation.",
-          "Maintain efficient, coordinated teamwork.",
-        ],
+        protocol: "surgical-team-discipline",
+        sheet: "/procedures/intraoperative-measures#or-discipline",
       },
-    ],
-    additional: [
       {
         id: "gowning-and-gloving",
         heading: "Gowning and Gloving",
@@ -374,7 +383,7 @@ export const posters: Poster[] = [
     slug: "recovery",
     title: "Postoperative Care",
     location: "Recovery and Hospitalisation",
-    objective: "Support recovery and reduce the risk of SSI.",
+    objective: "Protect the surgical site and support uncomplicated recovery.",
     image: img("06-recovery-DRAFT.png"),
     activities: [
       {
@@ -383,40 +392,52 @@ export const posters: Poster[] = [
         numbered: true,
         topic: "wound-protection",
         checks: [
-          "Perform hand hygiene before and after wound care.",
-          "Use an Elizabethan collar or appropriate protection.",
-          "Maintain a clean, dry wound.",
+          "Use an Elizabethan collar (or alternative) to prevent self-trauma.",
+          "Maintain a clean, dry bandage or dressing when indicated.",
         ],
       },
       {
-        id: "postoperative-monitoring",
-        heading: "Postoperative Monitoring",
+        id: "monitor-the-incision",
+        heading: "Monitor the Incision",
         numbered: true,
         topic: "recovery-support",
         checks: [
-          "Follow a standardized recovery plan.",
-          "Use a postoperative recovery app to guide owners and facilitate patient updates, where available.",
-          "Assess the surgical site at each recheck.",
+          "Check the surgical site at each recheck (e.g., erythema, swelling, discharge, dehiscence).",
+          "Instruct owners on what to monitor at home.",
         ],
       },
       {
-        id: "discharge-preparation",
-        heading: "Discharge Preparation",
+        id: "manage-activity",
+        heading: "Manage Activity",
+        numbered: true,
+        topic: "activity-management",
+        checks: [
+          "Follow a procedure-specific activity plan (e.g., leash-only, controlled exercise).",
+          "Avoid jumping, running and high-impact activity during the initial healing period.",
+        ],
+      },
+      {
+        id: "provide-ongoing-care",
+        heading: "Provide Ongoing Care",
         numbered: true,
         topic: "owner-instructions",
         checks: [
-          "Provide clear postoperative instructions to the owner (e.g., activity, wound care, E-collar).",
-          "Explain when to contact the surgical team (e.g., increased swelling, discharge, pain, or other concerns).",
+          "Use appropriate analgesia and supportive care according to the procedure and patient needs.",
+          "Reinforce wound care and activity instructions with the owner.",
         ],
       },
       {
-        id: "continue-active-surveillance-after-discharge",
-        heading: "Continue Active Surveillance After Discharge",
-        numbered: false,
+        id: "ensure-follow-up",
+        heading: "Ensure Follow-up",
+        numbered: true,
         topic: "active-surveillance",
-        checks: ["Follow up with owners to assess recovery.", "Document and evaluate suspected surgical site infections."],
+        checks: [
+          "Schedule and complete planned rechecks (e.g., 10–14 days, or as indicated).",
+          "Document healing and any postoperative complications.",
+        ],
       },
     ],
+    closing: "Active postoperative care supports healing and helps prevent SSI.",
     ...DRAFT,
   },
 ];
