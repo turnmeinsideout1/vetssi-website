@@ -1,6 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { protocols, practiceCount } from "@/content/protocols";
+import { clinicalProtocols } from "@/lib/clinical-protocols";
+import { posters } from "@/content/posters";
+
+const activityCount = posters.reduce((n, p) => n + p.activities.length + (p.additional?.length ?? 0), 0);
 import {
   Breadcrumbs,
   Container,
@@ -89,17 +92,28 @@ export default function AboutPage() {
                 tile in that Mosaic. No tile is sufficient by itself.
               </p>
               <p>
-                This version organises {practiceCount} individual practices into{" "}
-                {protocols.length} core protocols across four stages, replacing
-                a previous structure that presented 47 separate topics as though
-                each were a protocol in its own right.{" "}
-                <Link
-                  href="/mosaic"
-                  className="text-steel underline underline-offset-2"
-                >
-                  The Mosaic page
+                VetSSI follows the patient&rsquo;s path through the hospital.{" "}
+                <Link href="/posters" className="text-steel underline underline-offset-2">
+                  {posters.length} clinical posters
+                </Link>
+                , one for each location from instrument processing to postoperative
+                care, set out {activityCount} clinical activities. The{" "}
+                <Link href="/checklist" className="text-steel underline underline-offset-2">
+                  Surgical Safety Checklist
                 </Link>{" "}
-                sets out the framework in full.
+                carries the same principles to each individual patient.
+              </p>
+              <p>
+                Every activity links to one of {clinicalProtocols.length} clinical
+                protocols in the{" "}
+                <Link href="/protocols" className="text-steel underline underline-offset-2">
+                  Clinical Protocol Library
+                </Link>
+                . Each protocol explains the clinical objective, why it matters,
+                the critical control points, the step-by-step method, the common
+                pitfalls and the supporting evidence. They replace a previous
+                library of 47 separate topics, which is archived for reference
+                during clinical review.
               </p>
             </div>
           </section>
