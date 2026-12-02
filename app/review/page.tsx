@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { checklist, formatRevisionDate, getReviewNotes, procedures, statusLabel } from "@/lib/sheets";
 import { isPublicRelease } from "@/lib/site";
 import { Breadcrumbs, Container } from "@/components/v2/ui";
+import { posters } from "@/content/posters";
+import { topics } from "@/content/topics.mjs";
+import { destinationLabel, topicPath } from "@/lib/catalog";
 
 /**
  * Preview-only page for the clinical reviewer: approval status per sheet and
@@ -99,6 +102,51 @@ export default function ReviewPage() {
             <p key={i}>{t}</p>
           ))}
         </div>
+        <section aria-labelledby="poster-review" className="mt-16">
+          <h2 id="poster-review" className="font-serif text-3xl text-navy mb-3">Posters and topic links</h2>
+          <div className="max-w-3xl space-y-3 text-sm leading-relaxed text-text-muted mb-6">
+            <p>
+              The poster text on each poster page is transcribed from the supplied drafts. Please confirm it matches
+              the artwork.{" "}
+              {posters.map((p) => `Poster ${p.number}: revision ${p.revision}, ${statusLabel(p.status).toLowerCase()}.`).join(" ")}
+            </p>
+            <p>
+              Each QR label has a stable topic link. The destinations below are interim and can change without
+              reprinting a poster. Rows marked partial or gap have no complete supporting content yet.
+            </p>
+          </div>
+          <div className="overflow-x-auto border border-warm-gray bg-white">
+            <table className="w-full text-sm text-left">
+              <caption className="sr-only">Poster topic links, destinations and gaps</caption>
+              <thead className="bg-cream text-text-muted">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-medium">Topic link</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Currently leads to</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Status</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Note</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-warm-gray align-top">
+                {topics.map((t) => (
+                  <tr key={t.slug}>
+                    <th scope="row" className="px-4 py-3 font-normal whitespace-nowrap">
+                      <a href={topicPath(t.slug)} className="text-steel underline underline-offset-2">
+                        {topicPath(t.slug)}
+                      </a>
+                      <span className="block text-xs text-text-muted">
+                        {t.label}
+                        {t.qr ? " (QR)" : ""}
+                      </span>
+                    </th>
+                    <td className="px-4 py-3">{destinationLabel(t.href)}</td>
+                    <td className="px-4 py-3 capitalize">{t.status}</td>
+                    <td className="px-4 py-3 leading-relaxed min-w-[16rem]">{t.note ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
       </Container>
     </>
   );

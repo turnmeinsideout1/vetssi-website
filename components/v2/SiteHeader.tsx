@@ -7,13 +7,16 @@ import { Menu, X } from "lucide-react";
 
 const primaryNav = [
   { href: "/checklist", label: "Checklist" },
-  { href: "/procedures", label: "Procedures" },
+  { href: "/posters", label: "Posters" },
+  { href: "/instructions", label: "Instructions" },
+  { href: "/protocols", label: "Protocol Library" },
   { href: "/ssi-definitions", label: "SSI Definitions" },
-  { href: "/about", label: "About VetSSI" },
+  { href: "/about", label: "About" },
 ];
 
 /** Shown in the mobile drawer: direct routes to each sheet and the retained tools. */
 const secondaryNav = [
+  { href: "/procedures", label: "Procedure sheets" },
   { href: "/procedures/instrument-cleaning-sterilization", label: "01 · Instrument Cleaning & Sterilization" },
   { href: "/procedures/patient-preparation", label: "02 · Patient Preparation" },
   { href: "/procedures/surgical-team-preparation", label: "03 · Surgical Team Preparation" },

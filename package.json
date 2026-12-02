@@ -3,10 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/build-poster-zip.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/build-poster-zip.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "checklist-pdf": "node scripts/render-checklist-pdf.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.8.0",

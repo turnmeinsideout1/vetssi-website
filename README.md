@@ -1,21 +1,32 @@
 # VetSSI
 
 VetSSI — **Putting SSI Prevention into Practice.** A noncommercial
-educational resource: five printable procedure sheets and a surgical safety
-checklist, adapted from procedures developed at Clinica Vezzoni, plus the SSI
-Definitions, Wound Classification and Surveillance framework.
+educational resource organised as three practical tools:
 
-> **Branch `vetssi-org-preview` is a private review preview.** All six sheets are
-> drafts pending clinical approval. Do not publish, push to a public remote, or
+- **Patient-specific:** the Surgical Safety Checklist.
+- **Location-specific:** six clinical posters.
+- **Task-specific:** sequential instructions.
+
+They sit on a shared foundation: the 47-protocol Clinical Protocol Library,
+five procedure sheets adapted from procedures developed at Clinica Vezzoni,
+and the SSI Definitions, Wound Classification and Surveillance framework.
+The plan and the decisions behind it are in
+[docs/phase-a-audit-and-mapping.md](docs/phase-a-audit-and-mapping.md) and
+[docs/phase-b-architecture-proposal.md](docs/phase-b-architecture-proposal.md).
+
+> **Branch `vetssi-org-preview` is a private review preview.** The sheets,
+> checklist and posters are drafts pending clinical approval, and the legacy
+> protocols are labelled as under clinical review. Do not publish, push to a public remote, or
 > change DNS without authorisation. See [DOMAIN_MIGRATION.md](DOMAIN_MIGRATION.md).
 
 ## Running it
 
 ```bash
 npm install
-npm run dev     # http://localhost:3000
-npm run build   # production build
+npm run dev     # http://localhost:3000 (builds the poster ZIP first)
+npm run build   # production build (builds the poster ZIP first)
 npm run lint
+npm run checklist-pdf -- http://localhost:3000   # re-render the checklist PDF
 ```
 
 Next.js 14 (App Router) · TypeScript (strict) · Tailwind CSS 3 · lucide-react.
@@ -31,12 +42,45 @@ lib/sheets.ts           Strict build-time parser + per-sheet release metadata
 lib/site.ts             SITE_URL (vetssi.com) and the public-release flag
 middleware.ts           Basic-auth gate for every non-public deploy (fails closed)
 content/redirects.mjs   Retired V1/V2 routes -> closest new resource
+content/topics.mjs      Stable topic links /t/<slug> (QR destinations), 307s
+content/posters.ts      Six posters: verbatim poster text + release metadata
+content/instructions.ts Sequential-instruction index (points at existing text)
+content/downloads.ts    Static download paths
+lib/catalog.ts          Build-time validation of every topic/poster/instruction
+                        link, "used in" helpers, checklist-PDF freshness check
+data/protocols.ts       The 47 V1 protocols, restored unchanged from `main`
+data/pathways.ts, data/roles.ts   Labels and filters for the protocol library
 data/                   SSI Definitions framework (preserved)
+public/downloads/       Poster PNGs, checklist PDF (+ hash manifest); the poster
+                        ZIP is generated and git-ignored
+scripts/                build-poster-zip.mjs, render-checklist-pdf.mjs
 content/ARCHIVED.md     What else is in content/ and why it is unpublished
 ```
 
-Routes: `/`, `/checklist`, `/procedures`, `/procedures/<slug>` (5),
-`/ssi-definitions/**` (preserved), `/about`, and `/review` (preview only).
+Routes: `/`, `/checklist`, `/posters`, `/posters/<slug>` (6),
+`/instructions`, `/protocols`, `/protocols/<slug>` (47, original vetssi.com
+URLs), `/t/<slug>` (topic redirects), `/procedures`, `/procedures/<slug>` (5),
+`/ssi-definitions/**` (preserved), `/about`, `/contributors`, and `/review`
+(preview only).
+
+### Topic links and QR codes
+
+Every poster activity has a topic link, e.g. `vetssi.com/t/skin-prep`, served
+as a 307 redirect to the current destination in `content/topics.mjs`. Printed
+QR codes should encode these URLs, never a destination directly. To change
+where a code leads (for example when a closure protocol is written), change
+the topic's `href`. The build fails if any destination route, `#anchor` or
+protocol slug does not exist. The QR codes inside the draft poster artwork are
+placeholders.
+
+### Downloads
+
+The poster ZIP is rebuilt by `predev` and `prebuild`. The checklist PDF is
+rendered from the `/checklist` print view by headless Chrome or Edge and
+committed together with `public/downloads/checklist-pdf.json`, which records a
+hash of the checklist source and its release metadata. A production build
+fails if the checklist changed since the PDF was rendered: run
+`npm run checklist-pdf` against a running site and commit the result.
 
 ### Editing a sheet
 
@@ -47,6 +91,9 @@ and a final `Reference: …` line. The checklist adds `Printable fields: …`,
 checklist that is not 7/7/7 items.
 
 ### Approval
+
+Posters carry their own release metadata in `content/posters.ts`. Their draft
+banners follow the same rules as the sheets.
 
 Release metadata is per sheet in `lib/sheets.ts` (`revision`, `revisionDate`,
 `status`, `approval`). Only set `status: "approved"` with an `approval` record

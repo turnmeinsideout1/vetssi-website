@@ -1,4 +1,5 @@
 import { buildRedirects } from "./content/redirects.mjs";
+import { buildTopicRedirects } from "./content/topics.mjs";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -9,7 +10,8 @@ const nextConfig = {
     VETSSI_PREVIEW_OPEN: process.env.VETSSI_PREVIEW_OPEN ?? "",
   },
   async redirects() {
-    return buildRedirects();
+    // Topic links (/t/<slug>) are 307s so their destinations can change later.
+    return [...buildRedirects(), ...buildTopicRedirects()];
   },
 };
 
