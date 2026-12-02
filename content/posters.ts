@@ -40,6 +40,11 @@ export type AdditionalActivity = {
   sheet?: string;
   /** Short public note, e.g. that a dedicated protocol is in development. */
   publicNote?: string;
+  /**
+   * An approved external resource that replaces the protocol as the card's
+   * View Protocol destination. The key points still come from `protocol`.
+   */
+  external?: string;
 };
 
 export type Poster = {
@@ -280,6 +285,7 @@ export const posters: Poster[] = [
         id: "surgical-hand-preparation",
         heading: "Surgical Hand Preparation",
         protocol: "hand-hygiene",
+        external: "https://veterinaryhandhygiene.org/#protocols",
         sheet: "/procedures/surgical-team-preparation#surgical-hand-preparation",
       },
     ],

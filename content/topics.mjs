@@ -14,9 +14,11 @@
 // procedure-sheet section is kept in `sheet` and linked from the protocol
 // page sidebar. Gap topics have no protocol: their route keeps an interim
 // destination and their card shows "Protocol in development" without a link
-// (decision 4). Validated at build time in lib/catalog.ts.
+// (decision 4). Hand hygiene leads to Dr Denis Verwilghen's resources at
+// veterinaryhandhygiene.org (brief §13; decision recorded 2 December 2026).
+// Validated at build time in lib/catalog.ts.
 //
-// status: "direct"  the protocol covers the poster actions
+// status: "direct"  the protocol (or approved external resource) covers the poster actions
 //         "partial" the protocol covers some of them (see `note`)
 //         "gap"     no protocol; `href` is an interim destination
 //
@@ -47,6 +49,8 @@ const INTRAOP = "intraoperative-measures";
 const POSTOP = "postoperative-measures";
 const IS = "instrument-sterility";
 const ATTIRE = "or-attire-standards";
+/** Dr Verwilghen's veterinary hand hygiene resources (5 Moments and surgical hand asepsis). */
+export const HAND_HYGIENE_RESOURCES = "https://veterinaryhandhygiene.org/#protocols";
 
 /** @type {Topic[]} */
 export const topics = [
@@ -103,9 +107,9 @@ export const topics = [
     sheet: sheet(PATIENT, "antimicrobial-prophylaxis"),
     note: "Duration and redosing differ from the procedure sheets (CR-8).",
     protocols: ["antimicrobial-prophylaxis", "antimicrobial-prophylaxis-plan"] },
-  { slug: "hand-hygiene", label: "Hand Hygiene", qr: false, href: protocol("hand-hygiene"), status: "partial",
+  { slug: "hand-hygiene", label: "Hand Hygiene", qr: false, href: HAND_HYGIENE_RESOURCES, status: "direct",
     sheet: sheet(TEAM, "routine-hand-hygiene"),
-    note: "Routine hand hygiene is the protocol's 'All staff' tab; the protocol combines routine and surgical hand hygiene (CR-6). Dr Verwilghen's resources to be linked when supplied.",
+    note: "External: veterinaryhandhygiene.org (5 Moments). The legacy hand-hygiene protocol remains in the library (CR-6).",
     protocols: ["hand-hygiene"] },
   { slug: "normothermia", label: "Maintain Normothermia", qr: false, href: sheet(PATIENT, "skin-preparation"), status: "gap",
     sheet: sheet(PATIENT, "skin-preparation"),

@@ -72,7 +72,7 @@ All five activities link to the one comprehensive protocol, `instrument-sterilit
 | Clip the Surgical Site | Yes | Patient skin preparation | `/t/clipping` → `/protocols/clipping-timing-technique` | P | Clip after induction; remove loose hair by vacuum | Timing differs: protocol says "within 1 hour", poster says "after induction". Protocol does not say to disinfect clippers between patients, which is on the poster (CR-4). |
 | Prepare the Skin | Yes | ″ | `/t/skin-prep` → `/protocols/preoperative-skin-preparation` | P | Neutral soap before antisepsis; product-specific contact time; final alcohol-based antiseptic | Protocol prescribes fixed cycles and contact times; poster says "validated contact time" (CR-5) |
 | Administer Antimicrobial Prophylaxis | Yes | — | `/t/prophylaxis` → `/protocols/antimicrobial-prophylaxis` | D | — | Duration and redosing differ (CR-8) |
-| Hand Hygiene (Five Moments) | Yes | — | `/t/hand-hygiene` (no printed QR) → `/protocols/hand-hygiene` ("All staff" tab) | P | Routine hand hygiene paragraph (sheet 03) | Protocol combines routine and surgical hand hygiene (CR-6). Verwilghen resources are not in the codebase (decision 3). |
+| Hand Hygiene (Five Moments) | Yes | — | `/t/hand-hygiene` (no printed QR) → `https://veterinaryhandhygiene.org/#protocols` (external, decision 3) | D | Routine hand hygiene paragraph (sheet 03) | Protocol combines routine and surgical hand hygiene (CR-6). Verwilghen resources are not in the codebase (decision 3). |
 | Maintain Normothermia | Yes | — | `/t/normothermia` (no printed QR): no protocol | G | "Prevent hypothermia" (sheet 02 §Skin preparation) | Protocol needed |
 
 ### Poster 4: Operating Theatre Entrance
@@ -82,7 +82,7 @@ All five activities link to the one comprehensive protocol, `instrument-sterilit
 | Limit Personnel | Yes | — | `/t/theatre-access` → `/protocols/or-traffic-control` | D | — | — |
 | Keep the Theatre Controlled | Yes | — | `/t/door-control` → same | D | — | — |
 | Use Dedicated Theatre Footwear | Yes | — | `/t/theatre-footwear`: no protocol | G | None. No existing content mentions footwear. | Content needed |
-| **Additional: Surgical hand preparation** | **No** | Surgical hand preparation | `/protocols/hand-hygiene` ("Surgeon" tab) | P | The full 8-step sequence in sheet 03 §Surgical hand preparation: non-medicated soap, no brushes, sterile towels, EN 12791 rub, manufacturer contact time, air-dry | Protocol says chlorhexidine scrub for 2–5 min; sheet says alcohol rub (CR-6) |
+| **Additional: Surgical hand preparation** | **No** | Surgical hand preparation | `https://veterinaryhandhygiene.org/#protocols` (external, decision 3). Key points from `/protocols/hand-hygiene`. | P | The full 8-step sequence in sheet 03 §Surgical hand preparation: non-medicated soap, no brushes, sterile towels, EN 12791 rub, manufacturer contact time, air-dry | Protocol says chlorhexidine scrub for 2–5 min; sheet says alcohol rub (CR-6) |
 
 ### Poster 5: Operating Theatre
 
@@ -187,7 +187,7 @@ All five activities link to the one comprehensive protocol, `instrument-sterilit
 | # | Decision |
 |---|---|
 | 1 | **Protocols with a sheet link.** View Protocol and the QR routes go to the legacy protocol, which keeps its notice. The protocol sidebar links to the matching draft procedure-sheet section. |
-| 3 | **Hand hygiene resources are at https://veterinaryhandhygiene.org/.** Until the specific pages are mapped, the hand hygiene activities link to the `hand-hygiene` protocol. |
+| 3 | **Hand hygiene links go to Dr Verwilghen's resources.** The Poster 3 Hand Hygiene card, the `/t/hand-hygiene` route and the Poster 4 Surgical Hand Preparation card all link to https://veterinaryhandhygiene.org/#protocols, which covers the 5 Moments and surgical hand asepsis. The legacy `hand-hygiene` protocol stays in the library. VetSSI links to the site's posters and does not host copies of them. |
 | 2 | **Poster 4.** Surgical hand preparation is an Additional Clinical Activity on Poster 4 (Operating Theatre Entrance). |
 | 4 | **No link for gaps.** Normothermia and Footwear cards show "Protocol in development" with no link. Their QR routes keep their interim destinations. |
 | 5 | **Only the four Additional Activities from the old Instructions page.** |

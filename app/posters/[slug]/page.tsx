@@ -106,7 +106,7 @@ export default function PosterPage({ params }: { params: { slug: string } }) {
                   </h2>
                   <p className="mt-2 text-text-muted leading-relaxed">
                     Also performed in this location but not shown on the printed poster. The key points are the
-                    critical control points of the linked protocol.
+                    critical control points of the related protocol in the Clinical Protocol Library.
                   </p>
                 </div>
                 {poster.additional.map((a) => (

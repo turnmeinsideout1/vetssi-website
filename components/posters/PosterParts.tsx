@@ -1,6 +1,6 @@
-import { ArrowRight, CheckCircle2, Download } from "lucide-react";
+import { ArrowRight, CheckCircle2, Download, ExternalLink } from "lucide-react";
 import { posters, type Poster, type AdditionalActivity } from "@/content/posters";
-import { topicBySlug, topicPath, protocolControlPoints } from "@/lib/catalog";
+import { topicBySlug, topicPath, protocolControlPoints, isExternal } from "@/lib/catalog";
 
 /** Draft notice for posters; it disappears per poster when approval is recorded. */
 export function PosterDraftBanner({ poster }: { poster?: Poster }) {
@@ -48,6 +48,7 @@ function ActivityCard({
   checks,
   index,
   href,
+  externalHost,
   publicNote,
 }: {
   id: string;
@@ -56,6 +57,8 @@ function ActivityCard({
   index: number | null;
   /** null: no protocol exists yet ("Protocol in development"). */
   href: string | null;
+  /** Set when the link leads to an approved external resource. */
+  externalHost?: string;
   publicNote?: string;
 }) {
   return (
@@ -86,7 +89,12 @@ function ActivityCard({
             className="inline-flex items-center gap-1.5 font-medium text-steel hover:text-navy underline underline-offset-2"
           >
             View Protocol
-            <ArrowRight size={14} aria-hidden="true" />
+            {externalHost ? <span className="font-normal text-text-muted">{" "}({externalHost})</span> : null}
+            {externalHost ? (
+              <ExternalLink size={14} aria-hidden="true" />
+            ) : (
+              <ArrowRight size={14} aria-hidden="true" />
+            )}
             <span className="sr-only">: {heading}</span>
           </a>
         ) : (
@@ -114,12 +122,16 @@ export function PosterActivity({
       checks={activity.checks}
       index={index}
       href={topic && topic.status !== "gap" ? topicPath(topic.slug) : null}
+      externalHost={topic && isExternal(topic.href) ? new URL(topic.href).host : undefined}
       publicNote={topic?.publicNote}
     />
   );
 }
 
-/** An online-only activity; its actions are the linked protocol's Critical Control Points. */
+/**
+ * An online-only activity; its actions are the Critical Control Points of its
+ * library protocol. It links to that protocol, or to an approved external resource.
+ */
 export function AdditionalActivityCard({ activity }: { activity: AdditionalActivity }) {
   return (
     <ActivityCard
@@ -127,7 +139,8 @@ export function AdditionalActivityCard({ activity }: { activity: AdditionalActiv
       heading={activity.heading}
       checks={protocolControlPoints(activity.protocol)}
       index={null}
-      href={`/protocols/${activity.protocol}`}
+      href={activity.external ?? `/protocols/${activity.protocol}`}
+      externalHost={activity.external ? new URL(activity.external).host : undefined}
       publicNote={activity.publicNote}
     />
   );

@@ -14,6 +14,14 @@ export { topicPath };
 
 const OTHER_LIVE_PATHS = new Set(["/ssi-definitions/surveillance"]);
 
+/** Approved external resources (brief §13: Dr Verwilghen's hand hygiene resources). */
+const APPROVED_EXTERNAL = ["https://veterinaryhandhygiene.org/"];
+
+/** True for an absolute link to an approved external resource. */
+export function isExternal(href: string) {
+  return APPROVED_EXTERNAL.some((prefix) => href.startsWith(prefix));
+}
+
 /** The protocol slug an href points at, or null. */
 function protocolOf(href: string): string | null {
   const m = href.split("#")[0].match(/^\/protocols\/(.+)$/);
@@ -21,6 +29,10 @@ function protocolOf(href: string): string | null {
 }
 
 function assertHref(owner: string, href: string) {
+  if (/^https?:/.test(href)) {
+    if (!isExternal(href)) throw new Error(`${owner}: external link is not an approved resource: ${href}`);
+    return;
+  }
   const [path, anchor] = href.split("#");
   const sheet = path.match(/^\/procedures\/(.+)$/);
   if (sheet) {
@@ -62,9 +74,12 @@ function validate() {
     if (t.sheet) assertHref(owner, t.sheet);
     assertProtocols(owner, t.protocols);
     if (t.status !== "direct" && !t.note) throw new Error(`${owner}: a ${t.status} topic needs a note`);
-    // A gap has no protocol; everything else must lead to one (decisions 1 and 4).
-    if ((t.status === "gap") === Boolean(protocolOf(t.href))) {
-      throw new Error(`${owner}: ${t.status} topics ${t.status === "gap" ? "must not" : "must"} lead to a protocol`);
+    // A gap has no protocol; everything else must lead to one or to an
+    // approved external resource (decisions 1, 3 and 4).
+    if ((t.status === "gap") === Boolean(protocolOf(t.href) || isExternal(t.href))) {
+      throw new Error(
+        `${owner}: ${t.status} topics ${t.status === "gap" ? "must not" : "must"} lead to a protocol or approved resource`,
+      );
     }
   }
   const used = new Set<string>();
@@ -89,6 +104,7 @@ function validate() {
         throw new Error(`${owner}: protocol has no critical control points to show`);
       }
       if (a.sheet) assertHref(owner, a.sheet);
+      if (a.external) assertHref(owner, a.external);
     }
     activityIds.set(p.slug, ids);
   }
@@ -126,7 +142,7 @@ export function usedIn(protocolSlug: string): UsedIn[] {
       }
     }
     for (const a of p.additional ?? []) {
-      if (a.protocol === protocolSlug) {
+      if (!a.external && a.protocol === protocolSlug) {
         out.push({ label: `Poster ${p.number} · ${a.heading}`, href: `/posters/${p.slug}#${a.id}` });
       }
     }
@@ -147,7 +163,7 @@ export function sheetLinks(protocolSlug: string): { href: string; label: string 
       if (t?.sheet && protocolOf(t.href) === protocolSlug) hrefs.add(t.sheet);
     }
     for (const a of p.additional ?? []) {
-      if (a.sheet && a.protocol === protocolSlug) hrefs.add(a.sheet);
+      if (a.sheet && !a.external && a.protocol === protocolSlug) hrefs.add(a.sheet);
     }
   }
   return Array.from(hrefs, (href) => ({ href, label: destinationLabel(href) }));
@@ -160,6 +176,7 @@ export function protocolControlPoints(protocolSlug: string): string[] {
 
 /** Human label for where a link leads. */
 export function destinationLabel(href: string) {
+  if (isExternal(href)) return `${new URL(href).host} (external)`;
   const [path, anchor] = href.split("#");
   const sheet = path.match(/^\/procedures\/(.+)$/);
   if (sheet) {
