@@ -40,6 +40,22 @@
 | CR-14 | Poster 4: Use Dedicated Theatre Footwear | No content anywhere on the site |
 | CR-15 | Additional: Gowning and gloving | No gowning protocol. Sheet 03 has two lines. |
 
+## Checklist changes for review
+
+The checklist (`content/sheets/06-checklist.md`, `/checklist`) is Draft 0.1, pending clinical approval. Two changes affect the lavage item:
+
+| Date | Change | Checks (Sign In / Time Out / Sign Out) |
+|---|---|---|
+| 1 December 2026 | Added to Sign Out: "Adjunctive antiseptic lavage performed before wound closure." | 7 / 7 / 7 (21) |
+| 2 December 2026 | Removed from Sign Out. Added to Time Out, directly after "Antimicrobial prophylaxis indication and administration timing confirmed.": "Adjunctive antiseptic lavage prepared for use before wound closure." | 7 / 8 / 6 (21) |
+
+| ID | Question for review |
+|---|---|
+| CR-16 | Confirm the wording and placement of the Time Out lavage item. It now confirms that lavage is *prepared*, and nothing in Sign Out confirms that it was *performed*. Is a Sign Out confirmation wanted? |
+| CR-17 | The item names adjunctive *antiseptic* lavage. Sheet 04 §Irrigation says antiseptic lavage "may be considered as an adjunct", and Poster 5 says "Use sterile irrigation solutions". Should the item be conditional ("when planned"), so that it does not read as required for every case? It must also stay product-neutral. Relates to CR-7. |
+
+The downloadable checklist PDF was re-rendered from the updated page. Its source hash in `public/downloads/checklist-pdf.json` is checked at build time.
+
 ## Candidates for new or expanded protocols
 
 Listed for planning only. None will be written in this phase.

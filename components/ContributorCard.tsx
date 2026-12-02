@@ -28,19 +28,7 @@ export default function ContributorCard({ contributor, featured = false }: Contr
             <p className="text-steel text-sm mb-1">{contributor.credentials}</p>
             <p className="text-text-muted text-sm mb-5">{contributor.institution}</p>
 
-            <p className="text-sm leading-relaxed text-text-primary mb-6">{contributor.bio}</p>
-
-            {/* Specialty tags */}
-            <div className="flex flex-wrap gap-2">
-              {contributor.areas.map((area) => (
-                <span
-                  key={area}
-                  className="text-xs px-3 py-1 bg-cream border border-warm-gray text-text-muted"
-                >
-                  {area}
-                </span>
-              ))}
-            </div>
+            <p className="text-sm leading-relaxed text-text-primary">{contributor.bio}</p>
           </div>
         </div>
       </div>
@@ -62,17 +50,7 @@ export default function ContributorCard({ contributor, featured = false }: Contr
           <p className="text-xs text-text-muted">{contributor.institution}</p>
         </div>
       </div>
-      <p className="text-sm text-text-muted leading-relaxed mb-4">{contributor.bio}</p>
-      <div className="flex flex-wrap gap-2">
-        {contributor.areas.slice(0, 3).map((area) => (
-          <span
-            key={area}
-            className="text-xs px-2.5 py-1 bg-cream border border-warm-gray text-text-muted"
-          >
-            {area}
-          </span>
-        ))}
-      </div>
+      <p className="text-sm text-text-muted leading-relaxed">{contributor.bio}</p>
     </div>
   );
 }
