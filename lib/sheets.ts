@@ -75,7 +75,7 @@ const procedureRegistry: ProcedureMeta[] = [
 const checklistMeta = { number: "06", file: "06-checklist.md", ...DRAFT_0_1 };
 
 /** The checklist must keep this exact shape (21 checks across three stages). */
-const EXPECTED_CHECKLIST_SHAPE = [7, 7, 7];
+const EXPECTED_CHECKLIST_SHAPE = [7, 8, 6];
 
 // ─── Parsed shapes ──────────────────────────────────────────────────────────
 

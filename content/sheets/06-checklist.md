@@ -16,10 +16,10 @@ Printable fields: patient identification, owner, species, breed, age, weight, pr
 - [ ] Anesthetist communicates patient-specific concerns and ASA classification.
 - [ ] Nurse confirms sterility indicators and pack integrity.
 - [ ] Antimicrobial prophylaxis indication and administration timing confirmed.
+- [ ] Adjunctive antiseptic lavage prepared for use before wound closure.
 - [ ] Diagnostic and planning images available.
 ## SIGN OUT — before leaving OR
 - [ ] Procedure performed verbally confirmed.
-- [ ] Adjunctive antiseptic lavage performed before wound closure.
 - [ ] Final instrument, needle and swab counts verbally confirmed.
 - [ ] Specimen identification and labeling verbally confirmed.
 - [ ] Drain, catheter and dressing requirements reviewed.
