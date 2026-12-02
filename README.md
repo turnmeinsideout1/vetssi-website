@@ -48,7 +48,7 @@ lib/sheets.ts           Strict build-time parser + per-sheet release metadata
 lib/site.ts             SITE_URL (vetssi.com) and the public-release flag
 middleware.ts           Basic-auth gate for every non-public deploy (fails closed)
 content/redirects.mjs   Retired V1/V2 routes -> closest new resource
-content/topics.mjs      Stable topic links /t/<slug> (QR destinations), 307s
+content/topics.mjs      Stable topic links /t/<slug> (activity links), 307s
 content/posters.ts      Six posters: verbatim poster text, additional
                         (online-only) activities, release metadata
 content/instructions.ts Internal record: where each former sequential
@@ -80,17 +80,20 @@ Routes: `/`, `/checklist`, `/posters`, `/posters/<slug>` (6),
 
 ### Topic links and QR codes
 
-Every printed poster activity has a topic link, e.g. `vetssi.com/t/skin-prep`,
+Each poster's QR code encodes its poster page, `https://vetssi.org/posters/<slug>`
+(code files in `docs/poster-qr-codes/`). The page lists the poster's
+activities and links each to its protocol.
+
+Every printed poster activity has a topic link, e.g. `vetssi.org/t/skin-prep`,
 served as a 307 redirect to the current destination in `content/topics.mjs`:
 the revised protocol for the activity (a `#stage-N` anchor where one protocol
 covers several activities). The activity's View Protocol link uses the same URL.
 A gap topic (no protocol yet; none at present) keeps an interim destination
-and its card shows "Protocol in development". Printed
-QR codes should encode these URLs, never a destination directly. To change
-where a code leads (for example when a closure protocol is written), change
-the topic's `href`. The build fails if any destination route, `#anchor` or
-protocol slug does not exist. The QR codes inside the draft poster artwork are
-placeholders.
+and its card shows "Protocol in development". Earlier artwork printed one QR
+code per activity with these URLs, so they stay live. To change where an
+activity leads (for example when a closure protocol is written), change the
+topic's `href`. The build fails if any destination route, `#anchor` or
+protocol slug does not exist.
 
 ### Downloads
 

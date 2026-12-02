@@ -114,8 +114,10 @@ export default function ReviewPage() {
               {posters.map((p) => `Poster ${p.number}: revision ${p.revision}, ${statusLabel(p.status).toLowerCase()}.`).join(" ")}
             </p>
             <p>
-              Each QR label has a stable topic link, also used by the activity&rsquo;s View Protocol link. The
-              destinations below can change without reprinting a poster. Each leads to a revised (V2) protocol;
+              Each poster&rsquo;s QR code leads to its poster page (https://vetssi.org/posters/&lt;poster&gt;). Each
+              activity&rsquo;s View Protocol link uses a stable topic link; the destinations below can change
+              without changing the poster. &ldquo;(QR)&rdquo; marks topics that had a per-activity QR code on the
+              previous artwork. Each leads to a revised (V2) protocol;
               partial means a poster action is not fully addressed by it. CR numbers refer to
               docs/simplification-clinical-review.md; see also docs/VetSSI-Protocols-V2-Implementation-Report.md.
             </p>

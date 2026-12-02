@@ -18,8 +18,9 @@ const README = `VetSSI clinical posters: CLINICAL REVIEW DRAFTS
 These six posters are preliminary clinical review drafts. They are not
 approved for clinical use and are not for public distribution.
 
-The QR codes shown in the artwork are placeholders and are NOT functional.
-Functional codes will link to stable topic addresses (vetssi.com/t/...).
+Each poster's QR code links to that poster's page on the VetSSI website
+(https://vetssi.org/posters/...), which lists its clinical activities and
+links each one to its clinical protocol.
 
 The images are screen-resolution previews, not print-ready files.
 
@@ -30,8 +31,7 @@ The images are screen-resolution previews, not print-ready files.
   5. Operating Theatre
   6. Postoperative Care (Recovery and Hospitalisation)
 
-Each poster's activities, with links to instructions and supporting
-protocols: https://vetssi.com/posters
+All posters: https://vetssi.org/posters
 `;
 
 const CRC_TABLE = new Uint32Array(256).map((_, n) => {

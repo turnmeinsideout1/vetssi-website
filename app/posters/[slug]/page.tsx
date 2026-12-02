@@ -79,7 +79,8 @@ export default function PosterPage({ params }: { params: { slug: string } }) {
               />
             </a>
             <figcaption className="mt-3 text-xs text-text-muted">
-              Draft artwork. Select the image to open it at full size. QR codes in the artwork are not functional.
+              Draft artwork. Select the image to open it at full size. The poster&rsquo;s QR code leads to this
+              page.
             </figcaption>
           </figure>
 

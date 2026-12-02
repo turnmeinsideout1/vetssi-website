@@ -14,10 +14,10 @@ export const metadata: Metadata = {
   title: "About VetSSI",
   description:
     "VetSSI is an independent educational resource that helps veterinary surgical teams translate surgical site infection prevention evidence into consistent everyday practice.",
-  alternates: { canonical: "https://vetssi.com/about" },
+  alternates: { canonical: "/about" },
   openGraph: {
     title: "About VetSSI",
-    url: "https://vetssi.com/about",
+    url: "/about",
     type: "article",
   },
 };

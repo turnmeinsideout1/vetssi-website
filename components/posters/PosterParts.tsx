@@ -16,8 +16,7 @@ export function PosterDraftBanner({ poster }: { poster?: Poster }) {
       </span>
       <span>
         <strong className="font-semibold">Clinical review draft — not for clinical use.</strong>{" "}
-        {poster ? "This poster is" : "These posters are"} preliminary and pending clinical approval. QR codes
-        shown in the artwork are placeholders and are not functional.
+        {poster ? "This poster is" : "These posters are"} preliminary and pending clinical approval.
       </span>
     </p>
   );
@@ -80,7 +79,7 @@ function ActivityCard({
       </div>
       <div className="no-print border-t border-warm-gray bg-cream/60 px-5 sm:px-6 py-3.5 text-sm">
         {href ? (
-          // Plain <a>: /t/ links are server redirects and must stay identical to the QR destination.
+          // Plain <a>: /t/ links are server redirects, kept stable for any printed or shared link.
           <a
             href={href}
             className="inline-flex items-center gap-1.5 font-medium text-steel hover:text-navy underline underline-offset-2"
@@ -98,7 +97,7 @@ function ActivityCard({
   );
 }
 
-/** An activity printed on the poster; its link is the same /t/ route as the QR code. */
+/** An activity printed on the poster; it links through its stable /t/ route. */
 export function PosterActivity({
   activity,
   index,

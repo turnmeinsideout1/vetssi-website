@@ -1,4 +1,4 @@
-// Stable clinical topic links: vetssi.com/t/<slug>.
+// Stable clinical topic links: vetssi.org/t/<slug>.
 //
 // Every QR code on the posters, and every "View Protocol" link on a printed
 // poster activity, uses one of these URLs, so the printed code and the website

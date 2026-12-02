@@ -141,7 +141,7 @@ export default function ProtocolOgImage({ params }: { params: { slug: string } }
             zIndex: 1,
           }}
         >
-          vetssi.com/protocols
+          vetssi.org/protocols
         </div>
       </div>
     ),

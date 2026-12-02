@@ -468,7 +468,11 @@ The six posters were replaced with the revised artwork in `posters/revised/` and
 **For review:**
 
 - **Stale "Associated poster activities".** The supplied protocol files still give the earlier activity names for Protocols 01, 15, 19, 20, 21 and 22. The source files were not edited. The site's "Clinical activities" sidebar lists the current links.
-- **Location QR codes.** The revised artwork has one location-level QR code per poster ("Access the Clinical Protocol" or "VetSSI Activity Page") instead of one per activity. Its destination is not yet decided; the codes in the artwork are still placeholders.
+- **Location QR codes, decided by the owner on 2 December 2026.** The revised artwork has one QR code per poster, and each now encodes its poster page: `https://vetssi.org/posters/<slug>`.
+  - **On the site:** the codes are placed over the placeholders in the downloadable posters, and each decodes to its page.
+  - **For the designer:** print-quality files (SVG and PNG with a quiet zone) are in `docs/poster-qr-codes/`.
+  - **Domain:** the site's canonical domain (`SITE_URL`) is now `https://vetssi.org`.
+  - **HTTPS:** the codes resolve only once vetssi.org has an HTTPS certificate in Netlify.
 - **Poster 6 wording.**
   - Poster 6 no longer mentions hand hygiene around wound care, the recovery app or active surveillance.
   - Its recheck example, "10–14 days", matches the site's surveillance timeline. Protocol 22 does not give a recheck day.

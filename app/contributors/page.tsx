@@ -8,8 +8,8 @@ export const metadata: Metadata = {
   title: "Expert Contributors",
   description:
     "The veterinary surgeons and specialists who contribute to VETSSI's evidence-based SSI prevention protocols.",
-  alternates: { canonical: "https://vetssi.com/contributors" },
-  openGraph: { title: "Expert Contributors | VETSSI", url: "https://vetssi.com/contributors" },
+  alternates: { canonical: "/contributors" },
+  openGraph: { title: "Expert Contributors | VETSSI", url: "/contributors" },
 };
 
 export default function ContributorsPage() {

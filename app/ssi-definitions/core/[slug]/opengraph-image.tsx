@@ -125,7 +125,7 @@ export default function DefinitionOgImage({ params }: { params: { slug: string }
             zIndex: 1,
           }}
         >
-          vetssi.com/ssi-definitions
+          vetssi.org/ssi-definitions
         </div>
       </div>
     ),

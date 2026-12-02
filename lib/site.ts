@@ -6,7 +6,7 @@
  * not move the site: DNS and redirects are configured at the host, and are
  * deliberately not activated yet (see DOMAIN_MIGRATION.md).
  */
-export const SITE_URL = "https://vetssi.com";
+export const SITE_URL = "https://vetssi.org";
 
 /**
  * Indexing and public release are opt-in. Every deploy that is not the
