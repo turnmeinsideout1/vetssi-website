@@ -1,0 +1,7 @@
+# vetssi.com has moved to vetssi.org (a separate Netlify site).
+# www.vetssi.com is already redirected to vetssi.com by Netlify.
+[[redirects]]
+  from = "https://vetssi.com/*"
+  to = "https://vetssi.org/:splat"
+  status = 301
+  force = true
