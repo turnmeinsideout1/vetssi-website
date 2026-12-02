@@ -444,3 +444,7 @@ Run against the production build (`next build`, then `next start`), with fresh s
 5. **Normothermia sidebar.** The draft procedure-sheet link for Maintain Normothermia still points to Patient Preparation, skin preparation, the section that mentions preventing hypothermia. No sheet has a normothermia section.
 6. **README wording.** The V2 README says "no website changes authorised". This implementation was authorised by the 2 December brief. The README is unchanged because it is a supplied source file.
 7. **Clinical approval.** None of the revised protocols is marked approved. Each page shows its draft status until approval is recorded.
+8. **vetssi.org is attached to the preview site.** Deployment used the existing preview workflow (Netlify site `vetssi-website-v3`). The Netlify output names `https://vetssi.org` as that site's production URL.
+   - On 2 December 2026, vetssi.org resolved to Netlify. Over HTTP it served this preview, with `X-Robots-Tag: noindex, nofollow`. HTTPS failed because no certificate was in place.
+   - `DOMAIN_MIGRATION.md` describes vetssi.org as the planned canonical domain, "prepared, NOT activated".
+   - No domain or DNS settings were changed in this work. The owner should confirm whether vetssi.org should be attached to the preview site.
