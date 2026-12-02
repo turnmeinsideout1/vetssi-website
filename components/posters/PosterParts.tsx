@@ -1,8 +1,6 @@
-import Link from "next/link";
-import { CheckCircle2, Download } from "lucide-react";
-import { posters, type Poster } from "@/content/posters";
-import { topicBySlug, topicPath, protocolLinks, destinationLabel } from "@/lib/catalog";
-import { SITE_URL } from "@/lib/site";
+import { ArrowRight, CheckCircle2, Download } from "lucide-react";
+import { posters, type Poster, type AdditionalActivity } from "@/content/posters";
+import { topicBySlug, topicPath, protocolControlPoints } from "@/lib/catalog";
 
 /** Draft notice for posters; it disappears per poster when approval is recorded. */
 export function PosterDraftBanner({ poster }: { poster?: Poster }) {
@@ -25,11 +23,12 @@ export function PosterDraftBanner({ poster }: { poster?: Poster }) {
   );
 }
 
-export function DownloadLink({ href, label }: { href: string; label: string }) {
+export function DownloadLink({ href, label, ariaLabel }: { href: string; label: string; ariaLabel?: string }) {
   return (
     <a
       href={href}
       download
+      aria-label={ariaLabel}
       className="no-print inline-flex items-center gap-2 bg-navy text-white px-4 py-2.5 text-sm font-medium hover:bg-navy-mid transition-colors"
     >
       <Download size={15} aria-hidden="true" />
@@ -38,13 +37,68 @@ export function DownloadLink({ href, label }: { href: string; label: string }) {
   );
 }
 
-const statusText = {
-  direct: null,
-  partial: "Supporting content partly available",
-  gap: "Detailed guidance in development",
-} as const;
+/**
+ * One clinical activity card: title, check-marked actions and a single
+ * View Protocol link. Mapping status, destinations and internal notes are
+ * kept for /review and never shown here.
+ */
+function ActivityCard({
+  id,
+  heading,
+  checks,
+  index,
+  href,
+  publicNote,
+}: {
+  id: string;
+  heading: string;
+  checks: string[];
+  index: number | null;
+  /** null: no protocol exists yet ("Protocol in development"). */
+  href: string | null;
+  publicNote?: string;
+}) {
+  return (
+    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-24 border border-warm-gray bg-white">
+      <div className="p-5 sm:p-6">
+        <h3 id={`${id}-h`} className="font-serif text-2xl text-navy leading-tight flex items-baseline gap-3">
+          {index !== null ? (
+            <span className="font-sans text-sm font-semibold text-white bg-navy w-7 h-7 inline-flex items-center justify-center shrink-0">
+              {index}
+            </span>
+          ) : null}
+          <span>{heading}</span>
+        </h3>
+        <ul className="mt-4 space-y-2.5">
+          {checks.map((c) => (
+            <li key={c} className="flex gap-2.5 leading-relaxed">
+              <CheckCircle2 size={18} aria-hidden="true" className="text-steel shrink-0 mt-[3px]" />
+              <span>{c}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="no-print border-t border-warm-gray bg-cream/60 px-5 sm:px-6 py-3.5 text-sm">
+        {href ? (
+          // Plain <a>: /t/ links are server redirects and must stay identical to the QR destination.
+          <a
+            href={href}
+            className="inline-flex items-center gap-1.5 font-medium text-steel hover:text-navy underline underline-offset-2"
+          >
+            View Protocol
+            <ArrowRight size={14} aria-hidden="true" />
+            <span className="sr-only">: {heading}</span>
+          </a>
+        ) : (
+          <p className="font-medium text-[#6B4A12]">Protocol in development</p>
+        )}
+        {publicNote ? <p className="mt-1.5 text-text-muted">{publicNote}</p> : null}
+      </div>
+    </section>
+  );
+}
 
-/** One poster activity as native, searchable page content. */
+/** An activity printed on the poster; its link is the same /t/ route as the QR code. */
 export function PosterActivity({
   activity,
   index,
@@ -54,59 +108,27 @@ export function PosterActivity({
 }) {
   const topic = activity.topic ? topicBySlug[activity.topic] : undefined;
   return (
-    <section id={activity.id} aria-labelledby={`${activity.id}-h`} className="scroll-mt-24 border border-warm-gray bg-white">
-      <div className="p-5 sm:p-6">
-        <h2 id={`${activity.id}-h`} className="font-serif text-2xl text-navy leading-tight flex items-baseline gap-3">
-          {index !== null ? (
-            <span className="font-sans text-sm font-semibold text-white bg-navy w-7 h-7 inline-flex items-center justify-center shrink-0">
-              {index}
-            </span>
-          ) : null}
-          <span>{activity.heading}</span>
-        </h2>
-        <ul className="mt-4 space-y-2.5">
-          {activity.checks.map((c) => (
-            <li key={c} className="flex gap-2.5 leading-relaxed">
-              <CheckCircle2 size={18} aria-hidden="true" className="text-steel shrink-0 mt-[3px]" />
-              <span>{c}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-      {topic ? (
-        <div className="border-t border-warm-gray bg-cream/60 px-5 sm:px-6 py-4 text-sm space-y-2">
-          <p>
-            {/* Plain <a>: /t/ links are server redirects and must stay identical to the QR destination. */}
-            <a href={topicPath(topic.slug)} className="font-medium text-steel hover:text-navy underline underline-offset-2">
-              Learn more: {topic.qr ? topic.label : activity.heading}
-            </a>
-            <span className="text-text-muted"> · {destinationLabel(topic.href)}</span>
-          </p>
-          {topic.protocols.length > 0 ? (
-            <p className="text-text-muted">
-              Further reading:{" "}
-              {protocolLinks(topic.protocols).map((p, i) => (
-                <span key={p.slug}>
-                  {i > 0 ? ", " : ""}
-                  <Link href={p.href} className="text-steel hover:text-navy underline-offset-2 hover:underline">
-                    {p.title}
-                  </Link>
-                </span>
-              ))}
-            </p>
-          ) : null}
-          {statusText[topic.status] ? (
-            <p className="text-[#6B4A12]">
-              <strong className="font-semibold">{statusText[topic.status]}.</strong> {topic.note}
-            </p>
-          ) : null}
-          {topic.qr ? (
-            <p className="eyebrow text-text-muted pt-1">
-              QR topic link: {new URL(SITE_URL).host}{topicPath(topic.slug)}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-    </section>
+    <ActivityCard
+      id={activity.id}
+      heading={activity.heading}
+      checks={activity.checks}
+      index={index}
+      href={topic && topic.status !== "gap" ? topicPath(topic.slug) : null}
+      publicNote={topic?.publicNote}
+    />
+  );
+}
+
+/** An online-only activity; its actions are the linked protocol's Critical Control Points. */
+export function AdditionalActivityCard({ activity }: { activity: AdditionalActivity }) {
+  return (
+    <ActivityCard
+      id={activity.id}
+      heading={activity.heading}
+      checks={protocolControlPoints(activity.protocol)}
+      index={null}
+      href={`/protocols/${activity.protocol}`}
+      publicNote={activity.publicNote}
+    />
   );
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { ArrowRight, ClipboardCheck, Download, Hospital, Library, ListOrdered } from "lucide-react";
+import { ArrowRight, ClipboardCheck, Download, Hospital, Library } from "lucide-react";
 import { protocols } from "@/data/protocols";
 import { posters } from "@/content/posters";
 import { CHECKLIST_PDF } from "@/content/downloads";
@@ -93,16 +93,16 @@ export default function HomePage() {
         </Container>
       </section>
 
-      {/* ─── Three spheres ────────────────────────────────────────────────── */}
+      {/* ─── Two implementation tools ─────────────────────────────────────── */}
       <section className="py-14 sm:py-20 border-b border-warm-gray" aria-labelledby="spheres-heading">
         <Container>
           <SectionHeading
             id="spheres-heading"
-            eyebrow="Three practical tools"
+            eyebrow="Two practical tools"
             title="Start with what your team needs today"
-            lead="Each tool stands on its own. Use whichever fits the moment: there is no need to work through them in order."
+            lead="Implementing SSI prevention can be straightforward: one checklist for every surgical patient, and one poster for each area of your hospital. Each links to the protocol library when you need more depth."
           />
-          <ol className="grid gap-6 lg:grid-cols-3">
+          <ol className="grid gap-6 md:grid-cols-2">
             <SphereCard
               icon={<ClipboardCheck size={34} strokeWidth={1.6} />}
               sphere="Patient-specific"
@@ -117,7 +117,7 @@ export default function HomePage() {
               }
               secondary={
                 <Link href="/checklist" className={secondaryClass}>
-                  View online
+                  View Checklist
                 </Link>
               }
             />
@@ -135,22 +135,9 @@ export default function HomePage() {
               }
               secondary={<span className="text-sm text-text-muted">{posters.length} posters</span>}
             />
-            <SphereCard
-              icon={<ListOrdered size={34} strokeWidth={1.6} />}
-              sphere="Task-specific"
-              title="Sequential Instructions"
-              body="Follow practical, step-by-step guidance for individual clinical activities."
-              question="How do I perform this activity correctly, and in what order?"
-              action={
-                <Link href="/instructions" className={primaryClass}>
-                  Explore Instructions
-                  <ArrowRight size={15} aria-hidden="true" />
-                </Link>
-              }
-            />
           </ol>
           <p className="mt-6 text-sm text-text-muted">
-            The checklist, posters and instructions are clinical review drafts pending approval. Downloads do not
+            The checklist and posters are clinical review drafts pending approval. Downloads do not
             require registration.
           </p>
         </Container>
@@ -174,7 +161,7 @@ export default function HomePage() {
                 <Link href="/procedures" className="text-steel underline underline-offset-2">
                   procedure sheets
                 </Link>
-                . The checklist, posters and instructions all link here when you need more depth.
+                . Every poster activity links to the protocol that explains how to implement it.
               </p>
             </div>
             <Link
@@ -222,7 +209,7 @@ export default function HomePage() {
             </p>
             <p className="text-text-muted">
               The procedure sheets and checklist are adapted from procedures developed at Clinica Vezzoni. The
-              procedure sheets, checklist, posters and sequential instructions are drafts pending clinical approval,
+              procedure sheets, checklist and posters are drafts pending clinical approval,
               and the legacy protocols are under clinical review.{" "}
               <Link href="/about" className="text-steel underline underline-offset-2">
                 About VetSSI

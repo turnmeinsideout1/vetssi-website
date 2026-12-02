@@ -1,9 +1,9 @@
 // Server-only (imports lib/sheets, which reads from disk at build time).
 //
-// Ties the three implementation spheres to the shared foundation and checks,
-// at build time, that every link between them resolves: a renamed sheet
-// heading, a removed protocol or a mistyped topic fails the build instead of
-// shipping a broken QR destination.
+// Ties the posters to the Clinical Protocol Library and checks, at build
+// time, that every link resolves: a renamed sheet heading, a removed protocol,
+// a step anchor past the end of a protocol or a mistyped topic fails the build
+// instead of shipping a broken QR destination.
 import { topics, topicPath, type Topic } from "@/content/topics.mjs";
 import { posters } from "@/content/posters";
 import { instructionTasks } from "@/content/instructions";
@@ -13,6 +13,12 @@ import { getProcedure } from "@/lib/sheets";
 export { topicPath };
 
 const OTHER_LIVE_PATHS = new Set(["/ssi-definitions/surveillance"]);
+
+/** The protocol slug an href points at, or null. */
+function protocolOf(href: string): string | null {
+  const m = href.split("#")[0].match(/^\/protocols\/(.+)$/);
+  return m ? m[1] : null;
+}
 
 function assertHref(owner: string, href: string) {
   const [path, anchor] = href.split("#");
@@ -25,9 +31,17 @@ function assertHref(owner: string, href: string) {
     }
     return;
   }
-  const protocol = path.match(/^\/protocols\/(.+)$/);
-  if (protocol) {
-    if (!getProtocolBySlug(protocol[1])) throw new Error(`${owner}: unknown protocol in ${href}`);
+  const slug = protocolOf(href);
+  if (slug) {
+    const p = getProtocolBySlug(slug);
+    if (!p) throw new Error(`${owner}: unknown protocol in ${href}`);
+    if (anchor) {
+      // Step anchors are rendered only on the plain step list (not audience tabs).
+      const step = anchor.match(/^step-([1-9]\d*)$/);
+      if (!step || p.audienceVersions || Number(step[1]) < 1 || Number(step[1]) > p.steps.length) {
+        throw new Error(`${owner}: unknown anchor in ${href}`);
+      }
+    }
     return;
   }
   if (!OTHER_LIVE_PATHS.has(path)) throw new Error(`${owner}: destination is not a known route: ${href}`);
@@ -43,19 +57,40 @@ export const topicBySlug: Record<string, Topic> = Object.fromEntries(topics.map(
 
 function validate() {
   for (const t of topics) {
-    assertHref(`topic ${t.slug}`, t.href);
-    assertProtocols(`topic ${t.slug}`, t.protocols);
-    if (t.status !== "direct" && !t.note) throw new Error(`topic ${t.slug}: a ${t.status} topic needs a note`);
+    const owner = `topic ${t.slug}`;
+    assertHref(owner, t.href);
+    if (t.sheet) assertHref(owner, t.sheet);
+    assertProtocols(owner, t.protocols);
+    if (t.status !== "direct" && !t.note) throw new Error(`${owner}: a ${t.status} topic needs a note`);
+    // A gap has no protocol; everything else must lead to one (decisions 1 and 4).
+    if ((t.status === "gap") === Boolean(protocolOf(t.href))) {
+      throw new Error(`${owner}: ${t.status} topics ${t.status === "gap" ? "must not" : "must"} lead to a protocol`);
+    }
   }
   const used = new Set<string>();
+  const activityIds = new Map<string, Set<string>>();
   for (const p of posters) {
     if (p.status === "approved" && !p.approval) throw new Error(`poster ${p.slug}: approved without an approval record`);
     if (p.status === "draft" && p.approval) throw new Error(`poster ${p.slug}: approval record set but status is draft`);
+    const ids = new Set<string>();
     for (const a of p.activities) {
+      if (ids.has(a.id)) throw new Error(`poster ${p.slug}: duplicate activity id "${a.id}"`);
+      ids.add(a.id);
       if (!a.topic) continue;
       if (!topicBySlug[a.topic]) throw new Error(`poster ${p.slug}: unknown topic "${a.topic}"`);
       used.add(a.topic);
     }
+    for (const a of p.additional ?? []) {
+      const owner = `poster ${p.slug} additional ${a.id}`;
+      if (ids.has(a.id)) throw new Error(`poster ${p.slug}: duplicate activity id "${a.id}"`);
+      ids.add(a.id);
+      assertProtocols(owner, [a.protocol]);
+      if (getProtocolBySlug(a.protocol)!.criticalControlPoints.length === 0) {
+        throw new Error(`${owner}: protocol has no critical control points to show`);
+      }
+      if (a.sheet) assertHref(owner, a.sheet);
+    }
+    activityIds.set(p.slug, ids);
   }
   for (const t of topics) {
     if (!used.has(t.slug)) throw new Error(`topic ${t.slug} is not used on any poster`);
@@ -68,38 +103,62 @@ function validate() {
     } else {
       for (const id of task.source.sections) assertHref(owner, `/procedures/${task.source.slug}#${id}`);
     }
-    if (task.status === "in-development" && !task.note) throw new Error(`${owner}: needs a note`);
+    if (task.reachedFrom.length === 0) throw new Error(`${owner}: not reachable from any poster`);
+    for (const r of task.reachedFrom) {
+      if (!activityIds.get(r.poster)?.has(r.activity)) {
+        throw new Error(`${owner}: unknown poster activity ${r.poster}#${r.activity}`);
+      }
+    }
   }
 }
 validate();
 
-export type UsedIn = { label: string; href: string; kind: "poster" | "instruction" };
+export type UsedIn = { label: string; href: string };
 
-/** Posters and instructions that link to a protocol, for its "Used in" block. */
+/** Poster activities whose View Protocol link leads to this protocol. */
 export function usedIn(protocolSlug: string): UsedIn[] {
   const out: UsedIn[] = [];
   for (const p of posters) {
-    const activities = p.activities.filter((a) => a.topic && topicBySlug[a.topic].protocols.includes(protocolSlug));
-    for (const a of activities) {
-      out.push({ kind: "poster", label: `Poster ${p.number} · ${a.heading}`, href: `/posters/${p.slug}#${a.id}` });
+    for (const a of p.activities) {
+      const t = a.topic ? topicBySlug[a.topic] : undefined;
+      if (t && protocolOf(t.href) === protocolSlug) {
+        out.push({ label: `Poster ${p.number} · ${a.heading}`, href: `/posters/${p.slug}#${a.id}` });
+      }
     }
-  }
-  for (const task of instructionTasks) {
-    if (task.protocols.includes(protocolSlug)) {
-      out.push({ kind: "instruction", label: task.title, href: `/instructions#${task.slug}` });
+    for (const a of p.additional ?? []) {
+      if (a.protocol === protocolSlug) {
+        out.push({ label: `Poster ${p.number} · ${a.heading}`, href: `/posters/${p.slug}#${a.id}` });
+      }
     }
   }
   return out;
 }
 
-export function protocolLinks(slugs: string[]) {
-  return slugs.map((s) => {
-    const p = getProtocolBySlug(s)!;
-    return { slug: s, title: p.title, href: `/protocols/${s}` };
-  });
+/**
+ * The newer draft procedure-sheet sections that correspond to a protocol,
+ * for the protocol page sidebar (decision 1). Derived from the same mapping
+ * as the View Protocol links, so there is one source for both.
+ */
+export function sheetLinks(protocolSlug: string): { href: string; label: string }[] {
+  const hrefs = new Set<string>();
+  for (const p of posters) {
+    for (const a of p.activities) {
+      const t = a.topic ? topicBySlug[a.topic] : undefined;
+      if (t?.sheet && protocolOf(t.href) === protocolSlug) hrefs.add(t.sheet);
+    }
+    for (const a of p.additional ?? []) {
+      if (a.sheet && a.protocol === protocolSlug) hrefs.add(a.sheet);
+    }
+  }
+  return Array.from(hrefs, (href) => ({ href, label: destinationLabel(href) }));
 }
 
-/** Human label for where a topic currently leads. */
+/** The check-marked actions of an additional activity: its protocol's Critical Control Points. */
+export function protocolControlPoints(protocolSlug: string): string[] {
+  return getProtocolBySlug(protocolSlug)!.criticalControlPoints;
+}
+
+/** Human label for where a link leads. */
 export function destinationLabel(href: string) {
   const [path, anchor] = href.split("#");
   const sheet = path.match(/^\/procedures\/(.+)$/);
@@ -108,7 +167,11 @@ export function destinationLabel(href: string) {
     const s = anchor ? p.sections.find((x) => x.id === anchor) : undefined;
     return s ? `${p.title}: ${s.heading}` : p.title;
   }
+  const slug = protocolOf(href);
+  if (slug) {
+    const title = getProtocolBySlug(slug)!.title;
+    return anchor ? `${title}: ${anchor.replace("step-", "step ")}` : title;
+  }
   if (path === "/ssi-definitions/surveillance") return "SSI Surveillance";
   return path;
 }
-

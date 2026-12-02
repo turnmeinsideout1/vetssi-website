@@ -5,7 +5,7 @@ import { Mail } from "lucide-react";
 import { protocols, getProtocolBySlug, type ProtocolStep } from "@/data/protocols";
 import { getPathwayBySlug } from "@/data/pathways";
 import { getRoleBySlug } from "@/data/roles";
-import { usedIn } from "@/lib/catalog";
+import { sheetLinks, usedIn } from "@/lib/catalog";
 import { SITE_URL } from "@/lib/site";
 import { Breadcrumbs, Container } from "@/components/v2/ui";
 import PrintButton from "@/components/v2/PrintButton";
@@ -62,14 +62,14 @@ function StepItem({ step, index }: { step: ProtocolStep; index: number }) {
   );
   if (typeof step === "string") {
     return (
-      <li className="flex gap-4">
+      <li id={`step-${index + 1}`} className="flex gap-4 scroll-mt-24">
         {number}
         <p className="text-sm leading-relaxed text-text-primary pt-1">{step}</p>
       </li>
     );
   }
   return (
-    <li className="flex gap-4">
+    <li id={`step-${index + 1}`} className="flex gap-4 scroll-mt-24">
       {number}
       <div className="pt-0.5">
         <p className="font-serif text-base font-medium text-navy mb-2">{step.title}</p>
@@ -107,6 +107,7 @@ export default function ProtocolPage({ params }: Props) {
     .map((slug) => getRoleBySlug(slug))
     .filter((r): r is NonNullable<typeof r> => Boolean(r));
   const uses = usedIn(protocol.slug);
+  const sheets = sheetLinks(protocol.slug);
   const editSubject = encodeURIComponent(`Suggest edit: ${protocol.title}`);
   const url = `${SITE_URL}/protocols/${protocol.slug}`;
 
@@ -262,7 +263,25 @@ export default function ProtocolPage({ params }: Props) {
                     {uses.map((u) => (
                       <li key={u.href}>
                         <Link href={u.href} className="text-sm text-steel hover:text-navy leading-snug">
-                          {u.kind === "instruction" ? `Instructions · ${u.label}` : u.label}
+                          {u.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </SidebarBox>
+              )}
+
+              {sheets.length > 0 && (
+                <SidebarBox title={sheets.length > 1 ? "Draft procedure sheets" : "Draft procedure sheet"}>
+                  <p className="text-xs text-text-muted leading-relaxed mb-3">
+                    Newer draft guidance adapted from Clinica Vezzoni procedures, pending clinical approval. Where it
+                    differs from this protocol, the difference is under clinical review.
+                  </p>
+                  <ul className="space-y-2">
+                    {sheets.map((s) => (
+                      <li key={s.href}>
+                        <Link href={s.href} className="text-sm text-steel hover:text-navy leading-snug">
+                          {s.label}
                         </Link>
                       </li>
                     ))}

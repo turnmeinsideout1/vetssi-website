@@ -23,7 +23,8 @@ export default function PostersPage() {
             <h1 className="font-serif text-4xl sm:text-5xl text-navy leading-tight mb-5">Clinical Posters</h1>
             <p className="text-lg text-text-muted leading-relaxed mb-8">
               Six posters that reinforce essential practices at the locations where they are performed,
-              in surgical workflow order. The poster tells you what to do; each activity links to how and why.
+              in surgical workflow order. The poster tells you what needs to happen; each activity links to the
+              protocol that explains how.
             </p>
             <DownloadLink href={POSTER_COLLECTION_ZIP} label="Download all six posters (ZIP)" />
           </div>
@@ -55,20 +56,18 @@ export default function PostersPage() {
                 </div>
               </Link>
               <div className="mt-auto px-5 pb-5 flex flex-wrap gap-3">
+                <DownloadLink
+                  href={p.image.src}
+                  label="Download Poster"
+                  ariaLabel={`Download poster ${p.number}: ${p.title}`}
+                />
                 <Link
                   href={`/posters/${p.slug}`}
                   className="inline-flex items-center gap-2 border border-navy text-navy px-4 py-2.5 text-sm font-medium hover:bg-navy hover:text-white transition-colors"
+                  aria-label={`View activities: ${p.title}`}
                 >
-                  View activities
+                  View Activities
                 </Link>
-                <a
-                  href={p.image.src}
-                  download
-                  className="inline-flex items-center gap-2 text-sm font-medium text-steel hover:text-navy underline underline-offset-2 px-1 py-2.5"
-                  aria-label={`Download poster ${p.number}: ${p.title}`}
-                >
-                  Download
-                </a>
               </div>
             </li>
           ))}

@@ -1,18 +1,22 @@
 # VetSSI
 
 VetSSI — **Putting SSI Prevention into Practice.** A noncommercial
-educational resource organised as three practical tools:
+educational resource organised as two practical tools:
 
 - **Patient-specific:** the Surgical Safety Checklist.
-- **Location-specific:** six clinical posters.
-- **Task-specific:** sequential instructions.
+- **Location-specific:** six clinical posters, each with its clinical
+  activities (including Additional Clinical Activities not on the printed
+  poster) and a View Protocol link per activity.
 
 They sit on a shared foundation: the 47-protocol Clinical Protocol Library,
 five procedure sheets adapted from procedures developed at Clinica Vezzoni,
 and the SSI Definitions, Wound Classification and Surveillance framework.
 The plan and the decisions behind it are in
 [docs/phase-a-audit-and-mapping.md](docs/phase-a-audit-and-mapping.md) and
-[docs/phase-b-architecture-proposal.md](docs/phase-b-architecture-proposal.md).
+[docs/phase-b-architecture-proposal.md](docs/phase-b-architecture-proposal.md),
+then simplified (the standalone Sequential Instructions section was retired):
+[docs/simplification-step1-mapping.md](docs/simplification-step1-mapping.md)
+and [docs/simplification-clinical-review.md](docs/simplification-clinical-review.md).
 
 > **Branch `vetssi-org-preview` is a private review preview.** The sheets,
 > checklist and posters are drafts pending clinical approval, and the legacy
@@ -43,8 +47,10 @@ lib/site.ts             SITE_URL (vetssi.com) and the public-release flag
 middleware.ts           Basic-auth gate for every non-public deploy (fails closed)
 content/redirects.mjs   Retired V1/V2 routes -> closest new resource
 content/topics.mjs      Stable topic links /t/<slug> (QR destinations), 307s
-content/posters.ts      Six posters: verbatim poster text + release metadata
-content/instructions.ts Sequential-instruction index (points at existing text)
+content/posters.ts      Six posters: verbatim poster text, additional
+                        (online-only) activities, release metadata
+content/instructions.ts Internal record: where each former sequential
+                        instruction's text lives and which activity reaches it
 content/downloads.ts    Static download paths
 lib/catalog.ts          Build-time validation of every topic/poster/instruction
                         link, and "used in" helpers
@@ -59,15 +65,19 @@ content/ARCHIVED.md     What else is in content/ and why it is unpublished
 ```
 
 Routes: `/`, `/checklist`, `/posters`, `/posters/<slug>` (6),
-`/instructions`, `/protocols`, `/protocols/<slug>` (47, original vetssi.com
+`/protocols`, `/protocols/<slug>` (47, original vetssi.com
 URLs), `/t/<slug>` (topic redirects), `/procedures`, `/procedures/<slug>` (5),
 `/ssi-definitions/**` (preserved), `/about`, `/contributors`, and `/review`
-(preview only).
+(preview only). `/instructions` redirects to `/posters`.
 
 ### Topic links and QR codes
 
-Every poster activity has a topic link, e.g. `vetssi.com/t/skin-prep`, served
-as a 307 redirect to the current destination in `content/topics.mjs`. Printed
+Every printed poster activity has a topic link, e.g. `vetssi.com/t/skin-prep`,
+served as a 307 redirect to the current destination in `content/topics.mjs`:
+the most appropriate protocol (a `#step-N` anchor where one protocol covers
+several activities). The activity's View Protocol link uses the same URL.
+Gap topics (no protocol yet) keep an interim destination and their card shows
+"Protocol in development". Printed
 QR codes should encode these URLs, never a destination directly. To change
 where a code leads (for example when a closure protocol is written), change
 the topic's `href`. The build fails if any destination route, `#anchor` or

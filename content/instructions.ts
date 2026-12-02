@@ -1,16 +1,13 @@
 /**
- * Task-specific sequential instructions: an index, not new content.
+ * The twelve former Sequential Instructions: an internal mapping record.
  *
- * Each task points at existing instruction text: one or more procedure-sheet
- * sections, or the step list of a legacy protocol. The /instructions page
- * renders that text verbatim from its source. No clinical text is written
- * here (brief §10). Where no ordered sequence exists yet, the task is marked
- * "in-development" and links to the closest existing content as interim.
- *
- * status: "available"      ordered steps exist in the current procedure sheets
- *         "interim"        guidance exists, but only as grouped actions or as a
- *                          legacy protocol step list under clinical review
- *         "in-development" no ordered sequence exists yet
+ * The standalone /instructions page was retired in the simplification
+ * (docs/simplification-step1-mapping.md); /instructions redirects to /posters.
+ * Each task held no clinical text of its own: it rendered existing text from
+ * a procedure-sheet section or a legacy protocol, and those stay live at their
+ * own URLs. This file records where each task's source lives and which poster
+ * activities now lead to it. lib/catalog.ts checks every reference at build
+ * time, and /review shows the table.
  */
 
 export type InstructionSource =
@@ -20,121 +17,110 @@ export type InstructionSource =
 export type InstructionTask = {
   slug: string;
   title: string;
-  location: string;
+  /** Where the task's sequential text lives (unchanged). */
   source: InstructionSource;
-  status: "available" | "interim" | "in-development";
   /** Supporting legacy protocols (data/protocols.ts slugs). */
   protocols: string[];
-  note?: string;
+  /** Poster activities (printed or additional) that now lead to it: poster slug + activity id. */
+  reachedFrom: { poster: string; activity: string }[];
 };
 
 export const instructionTasks: InstructionTask[] = [
   {
     slug: "instrument-reprocessing",
     title: "Instrument reprocessing",
-    location: "Instrument processing area",
     source: {
       kind: "sheet",
       slug: "instrument-cleaning-sterilization",
       sections: ["cleaning", "pack-preparation", "sterilization", "storage-and-use"],
     },
-    status: "interim",
     protocols: ["instrument-sterility", "sterility-readiness-check"],
+    reachedFrom: ["clean", "inspect", "package", "sterilise", "store-and-maintain"].map((activity) => ({
+      poster: "instrument-processing",
+      activity,
+    })),
   },
   {
     slug: "surgical-hand-preparation",
     title: "Surgical hand preparation",
-    location: "Scrub area",
     source: { kind: "sheet", slug: "surgical-team-preparation", sections: ["surgical-hand-preparation"] },
-    status: "available",
     protocols: ["hand-hygiene", "surgical-team-preparation"],
+    reachedFrom: [{ poster: "theatre-entrance", activity: "surgical-hand-preparation" }],
   },
   {
     slug: "iv-catheter-placement",
     title: "Aseptic intravenous access",
-    location: "Patient preparation area",
     source: { kind: "sheet", slug: "patient-preparation", sections: ["vascular-access"] },
-    status: "interim",
     protocols: ["iv-catheter-placement", "infusion-line-preparation"],
+    reachedFrom: [{ poster: "patient-preparation", activity: "establish-vascular-access" }],
   },
   {
     slug: "patient-skin-preparation",
     title: "Patient skin preparation",
-    location: "Patient preparation area",
     source: { kind: "sheet", slug: "patient-preparation", sections: ["clipping", "skin-preparation"] },
-    status: "interim",
     protocols: ["clipping-timing-technique", "preoperative-skin-preparation", "surgical-site-antisepsis"],
+    reachedFrom: [
+      { poster: "patient-preparation", activity: "clip-the-surgical-site" },
+      { poster: "patient-preparation", activity: "prepare-the-skin" },
+    ],
   },
   {
     slug: "gowning-and-gloving",
     title: "Gowning and gloving",
-    location: "Operating theatre",
     source: { kind: "sheet", slug: "surgical-team-preparation", sections: ["gowning-and-gloving"] },
-    status: "in-development",
     protocols: ["glove-change-protocol"],
-    note: "A step-by-step gowning and gloving sequence is in development.",
+    reachedFrom: [{ poster: "operating-theatre", activity: "gowning-and-gloving" }],
   },
   {
     slug: "sterile-instrument-setup",
     title: "Opening packs and sterile instrument set-up",
-    location: "Operating theatre",
     source: { kind: "protocol", slug: "sterile-instrument-setup" },
-    status: "interim",
     protocols: ["sterile-instrument-setup", "sterility-readiness-check"],
+    reachedFrom: [{ poster: "operating-theatre", activity: "opening-packs-and-instrument-set-up" }],
   },
   {
     slug: "draping",
     title: "Draping",
-    location: "Operating theatre",
     source: { kind: "protocol", slug: "draping-technique" },
-    status: "interim",
     protocols: ["draping-technique", "patient-positioning-isolation"],
+    reachedFrom: [{ poster: "operating-theatre", activity: "draping" }],
   },
   {
     slug: "implant-handling",
     title: "Implant handling",
-    location: "Operating theatre",
     source: { kind: "protocol", slug: "implant-handling" },
-    status: "interim",
     protocols: ["implant-handling"],
+    reachedFrom: [{ poster: "operating-theatre", activity: "handle-instruments-and-implants-aseptically" }],
   },
   {
     slug: "surgical-closure",
     title: "Surgical closure",
-    location: "Operating theatre",
     source: { kind: "sheet", slug: "intraoperative-measures", sections: ["technique-and-closure"] },
-    status: "interim",
     protocols: ["closure-technique"],
+    reachedFrom: [
+      { poster: "operating-theatre", activity: "surgical-technique" },
+      { poster: "operating-theatre", activity: "intraoperative-lavage" },
+    ],
   },
   {
     slug: "intraoperative-lavage",
     title: "Intraoperative lavage",
-    location: "Operating theatre",
     source: { kind: "sheet", slug: "intraoperative-measures", sections: ["irrigation"] },
-    status: "in-development",
     protocols: [],
-    note: "A dedicated closure protocol, including lavage, is planned.",
+    reachedFrom: [{ poster: "operating-theatre", activity: "intraoperative-lavage" }],
   },
   {
     slug: "postoperative-wound-care",
     title: "Postoperative wound care",
-    location: "Recovery and Hospitalisation",
     source: { kind: "sheet", slug: "postoperative-measures", sections: ["wound-protection", "self-trauma"] },
-    status: "interim",
     protocols: ["wound-management", "patient-self-trauma-prevention"],
+    reachedFrom: [{ poster: "recovery", activity: "protect-the-surgical-site" }],
   },
   {
     slug: "owner-discharge",
     title: "Owner discharge",
-    location: "Recovery and Hospitalisation",
     source: { kind: "sheet", slug: "postoperative-measures", sections: ["discharge-and-follow-up"] },
-    status: "interim",
     protocols: ["owner-discharge-instructions", "follow-up-schedule"],
+    reachedFrom: [{ poster: "recovery", activity: "discharge-preparation" }],
   },
 ];
-
-export const instructionStatusLabel: Record<InstructionTask["status"], string> = {
-  available: "Step-by-step instructions available",
-  interim: "Interim guidance",
-  "in-development": "In development",
-};

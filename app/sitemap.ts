@@ -9,7 +9,6 @@ const staticRoutes: MetadataRoute.Sitemap = ([
   { url: SITE_URL, changeFrequency: "weekly", priority: 1.0 },
   { url: `${SITE_URL}/checklist`, changeFrequency: "monthly", priority: 0.95 },
   { url: `${SITE_URL}/posters`, changeFrequency: "monthly", priority: 0.95 },
-  { url: `${SITE_URL}/instructions`, changeFrequency: "monthly", priority: 0.9 },
   { url: `${SITE_URL}/protocols`, changeFrequency: "monthly", priority: 0.85 },
   { url: `${SITE_URL}/procedures`, changeFrequency: "monthly", priority: 0.9 },
   { url: `${SITE_URL}/ssi-definitions`, changeFrequency: "monthly", priority: 0.9 },

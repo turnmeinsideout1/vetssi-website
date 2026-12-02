@@ -1,21 +1,28 @@
 // Stable clinical topic links: vetssi.com/t/<slug>.
 //
-// Every QR code on the posters, and every on-site link to a poster activity,
-// uses one of these URLs. The destination can change (for example when a
-// dedicated closure protocol is written) without reprinting a poster.
+// Every QR code on the posters, and every "View Protocol" link on a printed
+// poster activity, uses one of these URLs, so the printed code and the website
+// always lead to the same place. The destination can change (for example when
+// a dedicated closure protocol is written) without reprinting a poster.
 //
 // They are served as 307 temporary redirects (permanent: false). A 301 would
 // be cached by browsers indefinitely and stop a printed code from following a
 // later change of destination.
 //
-// Destinations follow decision D1: the newer procedure-sheet section first,
-// with the legacy protocol(s) linked as further reading. Mapping evidence:
-// docs/phase-a-audit-and-mapping.md. Destinations and protocol slugs are
-// validated at build time in lib/catalog.ts.
+// Destinations: the most appropriate Clinical Protocol Library protocol
+// (simplification decision 1, docs/simplification-step1-mapping.md). The newer
+// procedure-sheet section is kept in `sheet` and linked from the protocol
+// page sidebar. Gap topics have no protocol: their route keeps an interim
+// destination and their card shows "Protocol in development" without a link
+// (decision 4). Validated at build time in lib/catalog.ts.
 //
-// status: "direct"  existing content covers the poster actions
-//         "partial" existing content covers some of them
-//         "gap"     no existing content; destination is interim
+// status: "direct"  the protocol covers the poster actions
+//         "partial" the protocol covers some of them (see `note`)
+//         "gap"     no protocol; `href` is an interim destination
+//
+// `note` is internal: shown on /review only, never on a clinical page.
+// `publicNote` is shown on the activity card: short and factual.
+// `protocols` lists supporting protocols for the internal mapping record.
 
 /**
  * @typedef {{
@@ -24,95 +31,129 @@
  *   qr: boolean,
  *   href: string,
  *   status: "direct" | "partial" | "gap",
+ *   sheet?: string,
  *   note?: string,
+ *   publicNote?: string,
  *   protocols: string[],
  * }} Topic
  */
 
 const sheet = (slug, section) => `/procedures/${slug}${section ? `#${section}` : ""}`;
+const protocol = (slug, anchor) => `/protocols/${slug}${anchor ? `#${anchor}` : ""}`;
 const INSTRUMENTS = "instrument-cleaning-sterilization";
 const PATIENT = "patient-preparation";
 const TEAM = "surgical-team-preparation";
 const INTRAOP = "intraoperative-measures";
 const POSTOP = "postoperative-measures";
+const IS = "instrument-sterility";
+const ATTIRE = "or-attire-standards";
 
 /** @type {Topic[]} */
 export const topics = [
   // ── Poster 1: Instrument Processing and Sterilisation ────────────────────
-  { slug: "cleaning", label: "Cleaning Process", qr: true, href: sheet(INSTRUMENTS, "cleaning"), status: "partial",
-    note: "Separation of dirty and clean processing areas is not yet covered in the supporting content.",
-    protocols: ["instrument-sterility"] },
-  { slug: "inspection", label: "Inspection", qr: true, href: sheet(INSTRUMENTS, "cleaning"), status: "direct",
-    protocols: ["instrument-sterility"] },
-  { slug: "packaging", label: "Packaging", qr: true, href: sheet(INSTRUMENTS, "pack-preparation"), status: "direct",
-    protocols: ["instrument-sterility"] },
-  { slug: "sterilisation", label: "Sterilisation", qr: true, href: sheet(INSTRUMENTS, "sterilization"), status: "direct",
-    protocols: ["instrument-sterility", "sterility-readiness-check"] },
-  { slug: "traceability", label: "Traceability", qr: true, href: sheet(INSTRUMENTS, "storage-and-use"), status: "partial",
-    note: "Documenting sterilisation cycles and keeping load records is not yet covered in the supporting content.",
-    protocols: ["instrument-sterility"] },
+  // One comprehensive protocol; each activity links to its own step.
+  { slug: "cleaning", label: "Cleaning Process", qr: true, href: protocol(IS, "step-1"), status: "partial",
+    sheet: sheet(INSTRUMENTS, "cleaning"),
+    note: "PPE and separation of dirty and clean processing areas are not covered by the protocol (CR-2).",
+    protocols: [IS] },
+  { slug: "inspection", label: "Inspection", qr: true, href: protocol(IS, "step-2"), status: "direct",
+    sheet: sheet(INSTRUMENTS, "cleaning"), protocols: [IS] },
+  { slug: "packaging", label: "Packaging", qr: true, href: protocol(IS, "step-3"), status: "partial",
+    sheet: sheet(INSTRUMENTS, "pack-preparation"),
+    note: "Pack labelling (date, load, indicator) is not covered by the protocol (CR-2).",
+    protocols: [IS] },
+  { slug: "sterilisation", label: "Sterilisation", qr: true, href: protocol(IS, "step-4"), status: "partial",
+    sheet: sheet(INSTRUMENTS, "sterilization"),
+    note: "The protocol gives fixed cycle parameters; poster and sheet say validated cycle (CR-1).",
+    protocols: [IS, "sterility-readiness-check"] },
+  { slug: "traceability", label: "Traceability", qr: true, href: protocol(IS, "step-6"), status: "partial",
+    sheet: sheet(INSTRUMENTS, "storage-and-use"),
+    note: "Documenting sterilisation cycles and load records is not covered by the protocol (CR-2).",
+    protocols: [IS] },
 
   // ── Poster 2: Surgical Changing Area ─────────────────────────────────────
-  { slug: "surgical-clothing", label: "Surgical Clothing", qr: true, href: sheet(TEAM, "attire"), status: "direct",
-    protocols: ["or-attire-standards"] },
-  { slug: "surgical-cap", label: "Surgical Cap", qr: true, href: sheet(TEAM, "attire"), status: "direct",
-    protocols: ["or-attire-standards"] },
-  { slug: "surgical-mask", label: "Surgical Mask", qr: true, href: sheet(TEAM, "attire"), status: "direct",
-    protocols: ["or-attire-standards"] },
-  { slug: "theatre-entry-check", label: "Before Entering the Theatre", qr: false, href: sheet(TEAM, "attire"), status: "partial",
-    note: "The mirror check is poster guidance and is not yet covered in the supporting content.",
-    protocols: ["or-attire-standards"] },
+  { slug: "surgical-clothing", label: "Surgical Clothing", qr: true, href: protocol(ATTIRE), status: "partial",
+    sheet: sheet(TEAM, "attire"),
+    note: "Tucking the scrub top in is not covered by the protocol (CR-3).",
+    protocols: [ATTIRE] },
+  { slug: "surgical-cap", label: "Surgical Cap", qr: true, href: protocol(ATTIRE), status: "partial",
+    sheet: sheet(TEAM, "attire"),
+    note: "Covering the ears is not covered by the protocol (CR-3).",
+    protocols: [ATTIRE] },
+  { slug: "surgical-mask", label: "Surgical Mask", qr: true, href: protocol(ATTIRE), status: "direct",
+    sheet: sheet(TEAM, "attire"), protocols: [ATTIRE] },
+  { slug: "theatre-entry-check", label: "Before Entering the Theatre", qr: false, href: protocol(ATTIRE), status: "partial",
+    sheet: sheet(TEAM, "attire"),
+    note: "The mirror check is poster guidance and is not covered by the protocol.",
+    protocols: [ATTIRE] },
 
   // ── Poster 3: Patient Preparation ────────────────────────────────────────
-  { slug: "iv-access", label: "IV Access", qr: true, href: sheet(PATIENT, "vascular-access"), status: "direct",
-    protocols: ["iv-catheter-placement", "anesthesia-vascular-access-control"] },
-  { slug: "clipping", label: "Clipping", qr: true, href: sheet(PATIENT, "clipping"), status: "partial",
-    note: "Disinfecting clippers between patients is not yet explicitly covered in the supporting content.",
+  { slug: "iv-access", label: "IV Access", qr: true, href: protocol("iv-catheter-placement"), status: "direct",
+    sheet: sheet(PATIENT, "vascular-access"),
+    protocols: ["iv-catheter-placement", "anesthesia-vascular-access-control", "infusion-line-preparation"] },
+  { slug: "clipping", label: "Clipping", qr: true, href: protocol("clipping-timing-technique"), status: "partial",
+    sheet: sheet(PATIENT, "clipping"),
+    note: "Timing differs from the poster; disinfecting clippers between patients is not covered (CR-4).",
     protocols: ["clipping-timing-technique", "transfer-after-clipping"] },
-  { slug: "skin-prep", label: "Skin Prep", qr: true, href: sheet(PATIENT, "skin-preparation"), status: "direct",
+  { slug: "skin-prep", label: "Skin Prep", qr: true, href: protocol("preoperative-skin-preparation"), status: "partial",
+    sheet: sheet(PATIENT, "skin-preparation"),
+    note: "The protocol prescribes fixed cycles and contact times; the poster says validated contact time (CR-5).",
     protocols: ["preoperative-skin-preparation", "surgical-site-antisepsis"] },
-  { slug: "prophylaxis", label: "Prophylaxis", qr: true, href: sheet(PATIENT, "antimicrobial-prophylaxis"), status: "direct",
+  { slug: "prophylaxis", label: "Prophylaxis", qr: true, href: protocol("antimicrobial-prophylaxis"), status: "direct",
+    sheet: sheet(PATIENT, "antimicrobial-prophylaxis"),
+    note: "Duration and redosing differ from the procedure sheets (CR-8).",
     protocols: ["antimicrobial-prophylaxis", "antimicrobial-prophylaxis-plan"] },
-  { slug: "hand-hygiene", label: "Hand Hygiene", qr: false, href: sheet(TEAM, "routine-hand-hygiene"), status: "partial",
-    note: "Dedicated hand hygiene resources are planned.",
-    protocols: [] },
+  { slug: "hand-hygiene", label: "Hand Hygiene", qr: false, href: protocol("hand-hygiene"), status: "partial",
+    sheet: sheet(TEAM, "routine-hand-hygiene"),
+    note: "Routine hand hygiene is the protocol's 'All staff' tab; the protocol combines routine and surgical hand hygiene (CR-6). Dr Verwilghen's resources to be linked when supplied.",
+    protocols: ["hand-hygiene"] },
   { slug: "normothermia", label: "Maintain Normothermia", qr: false, href: sheet(PATIENT, "skin-preparation"), status: "gap",
-    note: "Dedicated guidance on maintaining perioperative normothermia is in development.",
+    sheet: sheet(PATIENT, "skin-preparation"),
+    note: "No protocol (CR-13). The route leads to the sheet section that mentions preventing hypothermia.",
     protocols: [] },
 
   // ── Poster 4: Operating Theatre Entrance ─────────────────────────────────
-  { slug: "theatre-access", label: "Theatre Access", qr: true, href: sheet(INTRAOP, "or-discipline"), status: "direct",
-    protocols: ["or-traffic-control"] },
-  { slug: "door-control", label: "Door Control", qr: true, href: sheet(INTRAOP, "or-discipline"), status: "direct",
-    protocols: ["or-traffic-control"] },
+  { slug: "theatre-access", label: "Theatre Access", qr: true, href: protocol("or-traffic-control"), status: "direct",
+    sheet: sheet(INTRAOP, "or-discipline"), protocols: ["or-traffic-control"] },
+  { slug: "door-control", label: "Door Control", qr: true, href: protocol("or-traffic-control"), status: "direct",
+    sheet: sheet(INTRAOP, "or-discipline"), protocols: ["or-traffic-control"] },
   { slug: "theatre-footwear", label: "Theatre Footwear", qr: true, href: sheet(INTRAOP, "or-discipline"), status: "gap",
-    note: "Guidance on dedicated theatre footwear is in development. This links to operating room discipline in the interim.",
+    note: "No content covers theatre footwear (CR-14). The route leads to operating room discipline in the interim.",
     protocols: [] },
 
   // ── Poster 5: Operating Theatre ──────────────────────────────────────────
-  { slug: "sterile-field", label: "Sterile Field", qr: true, href: sheet(INTRAOP, "sterility-and-isolation"), status: "direct",
-    protocols: ["sterile-field-maintenance", "draping-technique", "contamination-event-response"] },
-  { slug: "implants", label: "Implants", qr: true, href: sheet(INTRAOP, "gloves-and-implants"), status: "direct",
-    protocols: ["implant-handling", "glove-change-protocol"] },
-  { slug: "technique", label: "Technique", qr: true, href: sheet(INTRAOP, "technique-and-closure"), status: "direct",
+  { slug: "sterile-field", label: "Sterile Field", qr: true, href: protocol("sterile-field-maintenance"), status: "direct",
+    sheet: sheet(INTRAOP, "sterility-and-isolation"),
+    protocols: ["sterile-field-maintenance", "contamination-event-response"] },
+  { slug: "implants", label: "Implants", qr: true, href: protocol("implant-handling"), status: "direct",
+    sheet: sheet(INTRAOP, "gloves-and-implants"), protocols: ["implant-handling", "glove-change-protocol"] },
+  { slug: "technique", label: "Technique", qr: true, href: protocol("closure-technique"), status: "direct",
+    sheet: sheet(INTRAOP, "technique-and-closure"), protocols: ["closure-technique"] },
+  { slug: "closure-protocol", label: "Closure Protocol", qr: true, href: protocol("closure-technique"), status: "partial",
+    sheet: sheet(INTRAOP, "irrigation"),
+    note: "No protocol covers irrigation or lavage (CR-7). Links to the existing closure protocol (brief §12).",
+    publicNote: "A dedicated closure protocol, including lavage, is in development.",
     protocols: ["closure-technique"] },
-  { slug: "closure-protocol", label: "Closure Protocol", qr: true, href: sheet(INTRAOP, "irrigation"), status: "partial",
-    note: "A dedicated closure protocol is planned. Until then this links to the intraoperative irrigation and lavage guidance.",
-    protocols: ["closure-technique"] },
-  { slug: "prophylaxis-redosing", label: "Prophylaxis", qr: true, href: sheet(INTRAOP, "antimicrobial-redosing"), status: "direct",
-    protocols: ["antimicrobial-prophylaxis-plan"] },
-  { slug: "team-discipline", label: "Surgical Team Discipline", qr: false, href: sheet(INTRAOP, "or-discipline"), status: "direct",
-    protocols: ["or-behavior-rules", "contamination-event-response"] },
+  { slug: "prophylaxis-redosing", label: "Prophylaxis", qr: true, href: protocol("antimicrobial-prophylaxis-plan"), status: "direct",
+    sheet: sheet(INTRAOP, "antimicrobial-redosing"),
+    note: "The redosing interval differs from the procedure sheet (CR-8).",
+    protocols: ["antimicrobial-prophylaxis-plan", "antimicrobial-prophylaxis"] },
+  { slug: "team-discipline", label: "Surgical Team Discipline", qr: false, href: protocol("or-behavior-rules"), status: "direct",
+    sheet: sheet(INTRAOP, "or-discipline"), protocols: ["or-behavior-rules", "contamination-event-response"] },
 
   // ── Poster 6: Postoperative Care (Recovery and Hospitalisation) ──────────
-  { slug: "wound-protection", label: "Wound Protection", qr: true, href: sheet(POSTOP, "wound-protection"), status: "direct",
+  { slug: "wound-protection", label: "Wound Protection", qr: true, href: protocol("wound-management"), status: "direct",
+    sheet: sheet(POSTOP, "wound-protection"),
+    note: "Dressing timing differs from the procedure sheet (CR-11).",
     protocols: ["wound-management", "patient-self-trauma-prevention"] },
-  { slug: "recovery-support", label: "Recovery Support", qr: true, href: sheet(POSTOP, "recovery"), status: "partial",
-    note: "Guidance on postoperative recovery apps is not yet covered in the supporting content.",
+  { slug: "recovery-support", label: "Recovery Support", qr: true, href: protocol("incision-monitoring"), status: "partial",
+    sheet: sheet(POSTOP, "recovery"),
+    note: "A standardized recovery plan and recovery apps are not covered by any protocol (CR-12).",
     protocols: ["incision-monitoring", "recovery-room-hygiene", "cage-ward-hygiene"] },
-  { slug: "owner-instructions", label: "Owner Instructions", qr: true, href: sheet(POSTOP, "discharge-and-follow-up"), status: "direct",
-    protocols: ["owner-discharge-instructions"] },
-  { slug: "active-surveillance", label: "Active Surveillance", qr: false, href: "/ssi-definitions/surveillance", status: "direct",
+  { slug: "owner-instructions", label: "Owner Instructions", qr: true, href: protocol("owner-discharge-instructions"), status: "direct",
+    sheet: sheet(POSTOP, "discharge-and-follow-up"),
+    protocols: ["owner-discharge-instructions", "follow-up-schedule"] },
+  { slug: "active-surveillance", label: "Active Surveillance", qr: false, href: protocol("ssi-surveillance"), status: "direct",
     protocols: ["ssi-surveillance", "follow-up-schedule"] },
 ];
 

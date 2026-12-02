@@ -3,7 +3,6 @@ import Link from "next/link";
 const practiceLinks = [
   { href: "/checklist", label: "Surgical Safety Checklist" },
   { href: "/posters", label: "Clinical Posters" },
-  { href: "/instructions", label: "Sequential Instructions" },
   { href: "/protocols", label: "Clinical Protocol Library" },
   { href: "/procedures", label: "Procedure Sheets" },
 ];

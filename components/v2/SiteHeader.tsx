@@ -8,7 +8,6 @@ import { Menu, X } from "lucide-react";
 const primaryNav = [
   { href: "/checklist", label: "Checklist" },
   { href: "/posters", label: "Posters" },
-  { href: "/instructions", label: "Instructions" },
   { href: "/protocols", label: "Protocol Library" },
   { href: "/ssi-definitions", label: "SSI Definitions" },
   { href: "/about", label: "About" },

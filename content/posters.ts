@@ -25,6 +25,23 @@ export type PosterActivity = {
   numbered: boolean;
 };
 
+/**
+ * An activity shown online only. Its check-marked actions are the Critical
+ * Control Points of `protocol`, read from data/protocols.ts, so no clinical
+ * text is written here and the card always agrees with the protocol it links to.
+ */
+export type AdditionalActivity = {
+  /** Anchor id on the poster page. */
+  id: string;
+  heading: string;
+  /** data/protocols.ts slug: the View Protocol destination. */
+  protocol: string;
+  /** The matching procedure-sheet section, linked from the protocol sidebar. */
+  sheet?: string;
+  /** Short public note, e.g. that a dedicated protocol is in development. */
+  publicNote?: string;
+};
+
 export type Poster = {
   number: string;
   slug: string;
@@ -40,6 +57,11 @@ export type Poster = {
   activities: PosterActivity[];
   /** A closing statement printed below the activities, if any. */
   closing?: string;
+  /**
+   * Online-only activities performed in this location but not on the printed
+   * poster ("Additional Clinical Activities"). The artwork is unchanged.
+   */
+  additional?: AdditionalActivity[];
   revision: string;
   revisionDate: string;
   status: ReviewStatus;
@@ -253,6 +275,14 @@ export const posters: Poster[] = [
         checks: ["Wear clean, dedicated theatre footwear.", "Keep footwear in the theatre area."],
       },
     ],
+    additional: [
+      {
+        id: "surgical-hand-preparation",
+        heading: "Surgical Hand Preparation",
+        protocol: "hand-hygiene",
+        sheet: "/procedures/surgical-team-preparation#surgical-hand-preparation",
+      },
+    ],
     ...DRAFT,
   },
   {
@@ -314,6 +344,27 @@ export const posters: Poster[] = [
           "Minimize distractions and unnecessary conversation.",
           "Maintain efficient, coordinated teamwork.",
         ],
+      },
+    ],
+    additional: [
+      {
+        id: "gowning-and-gloving",
+        heading: "Gowning and Gloving",
+        protocol: "glove-change-protocol",
+        sheet: "/procedures/surgical-team-preparation#gowning-and-gloving",
+        publicNote: "A dedicated gowning and gloving protocol is in development.",
+      },
+      {
+        id: "opening-packs-and-instrument-set-up",
+        heading: "Opening Packs and Sterile Instrument Set-up",
+        protocol: "sterile-instrument-setup",
+        sheet: "/procedures/intraoperative-measures#sterility-and-isolation",
+      },
+      {
+        id: "draping",
+        heading: "Draping",
+        protocol: "draping-technique",
+        sheet: "/procedures/intraoperative-measures#sterility-and-isolation",
       },
     ],
     ...DRAFT,

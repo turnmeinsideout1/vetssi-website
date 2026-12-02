@@ -5,7 +5,12 @@ import { notFound } from "next/navigation";
 import { posters, getPoster } from "@/content/posters";
 import { formatRevisionDate, statusLabel } from "@/lib/sheets";
 import { Breadcrumbs, Container } from "@/components/v2/ui";
-import { DownloadLink, PosterActivity, PosterDraftBanner } from "@/components/posters/PosterParts";
+import {
+  AdditionalActivityCard,
+  DownloadLink,
+  PosterActivity,
+  PosterDraftBanner,
+} from "@/components/posters/PosterParts";
 
 export const dynamicParams = false;
 
@@ -52,7 +57,7 @@ export default function PosterPage({ params }: { params: { slug: string } }) {
             <p className="sheet-meta text-sm text-text-muted mb-8">
               Revision {poster.revision} · {formatRevisionDate(poster.revisionDate)} · {statusLabel(poster.status)}
             </p>
-            <DownloadLink href={poster.image.src} label="Download poster" />
+            <DownloadLink href={poster.image.src} label="Download Poster" />
           </div>
         </Container>
       </header>
@@ -79,6 +84,7 @@ export default function PosterPage({ params }: { params: { slug: string } }) {
           </figure>
 
           <div className="space-y-5">
+            <h2 className="eyebrow text-steel">Activities on the poster</h2>
             {poster.lead ? (
               <p className="font-serif text-2xl sm:text-3xl text-navy leading-snug border-l-[3px] border-steel pl-5 py-1">
                 {poster.lead}
@@ -91,6 +97,22 @@ export default function PosterPage({ params }: { params: { slug: string } }) {
               <p className="font-serif text-xl text-navy leading-snug border-l-[3px] border-steel pl-5 py-1">
                 {poster.closing}
               </p>
+            ) : null}
+            {poster.additional?.length ? (
+              <section aria-labelledby="additional-h" className="pt-8 space-y-5">
+                <div>
+                  <h2 id="additional-h" className="font-serif text-3xl text-navy leading-tight">
+                    Additional Clinical Activities
+                  </h2>
+                  <p className="mt-2 text-text-muted leading-relaxed">
+                    Also performed in this location but not shown on the printed poster. The key points are the
+                    critical control points of the linked protocol.
+                  </p>
+                </div>
+                {poster.additional.map((a) => (
+                  <AdditionalActivityCard key={a.id} activity={a} />
+                ))}
+              </section>
             ) : null}
           </div>
         </div>

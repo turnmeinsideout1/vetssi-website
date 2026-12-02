@@ -6,6 +6,7 @@ import { isPublicRelease } from "@/lib/site";
 import { Breadcrumbs, Container } from "@/components/v2/ui";
 import { posters } from "@/content/posters";
 import { topics } from "@/content/topics.mjs";
+import { instructionTasks } from "@/content/instructions";
 import { destinationLabel, topicPath } from "@/lib/catalog";
 
 /**
@@ -111,8 +112,10 @@ export default function ReviewPage() {
               {posters.map((p) => `Poster ${p.number}: revision ${p.revision}, ${statusLabel(p.status).toLowerCase()}.`).join(" ")}
             </p>
             <p>
-              Each QR label has a stable topic link. The destinations below are interim and can change without
-              reprinting a poster. Rows marked partial or gap have no complete supporting content yet.
+              Each QR label has a stable topic link, also used by the activity&rsquo;s View Protocol link. The
+              destinations below can change without reprinting a poster. Partial means the protocol does not cover
+              every poster action; gap means there is no protocol and the card shows &ldquo;Protocol in
+              development&rdquo;. CR numbers refer to docs/simplification-clinical-review.md.
             </p>
           </div>
           <div className="overflow-x-auto border border-warm-gray bg-white">
@@ -122,6 +125,7 @@ export default function ReviewPage() {
                 <tr>
                   <th scope="col" className="px-4 py-3 font-medium">Topic link</th>
                   <th scope="col" className="px-4 py-3 font-medium">Currently leads to</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Draft sheet section</th>
                   <th scope="col" className="px-4 py-3 font-medium">Status</th>
                   <th scope="col" className="px-4 py-3 font-medium">Note</th>
                 </tr>
@@ -139,10 +143,70 @@ export default function ReviewPage() {
                       </span>
                     </th>
                     <td className="px-4 py-3">{destinationLabel(t.href)}</td>
+                    <td className="px-4 py-3">{t.sheet ? destinationLabel(t.sheet) : "—"}</td>
                     <td className="px-4 py-3 capitalize">{t.status}</td>
                     <td className="px-4 py-3 leading-relaxed min-w-[16rem]">{t.note ?? "—"}</td>
                   </tr>
                 ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section aria-labelledby="instruction-review" className="mt-16">
+          <h2 id="instruction-review" className="font-serif text-3xl text-navy mb-3">
+            Former sequential instructions
+          </h2>
+          <p className="max-w-3xl text-sm leading-relaxed text-text-muted mb-6">
+            The standalone Instructions page was retired. Each of its twelve tasks is now reached from a poster
+            activity or an Additional Clinical Activity. Its source text is unchanged at the link shown.
+          </p>
+          <div className="overflow-x-auto border border-warm-gray bg-white">
+            <table className="w-full text-sm text-left">
+              <caption className="sr-only">Where each former sequential instruction is now reached from</caption>
+              <thead className="bg-cream text-text-muted">
+                <tr>
+                  <th scope="col" className="px-4 py-3 font-medium">Instruction</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Source text</th>
+                  <th scope="col" className="px-4 py-3 font-medium">Reached from</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-warm-gray align-top">
+                {instructionTasks.map((task) => {
+                  const src =
+                    task.source.kind === "sheet"
+                      ? task.source.sections.map((id) => `/procedures/${task.source.slug}#${id}`)
+                      : [`/protocols/${task.source.slug}`];
+                  return (
+                    <tr key={task.slug}>
+                      <th scope="row" className="px-4 py-3 font-normal">{task.title}</th>
+                      <td className="px-4 py-3">
+                        {src.map((href) => (
+                          <Link key={href} href={href} className="block text-steel underline underline-offset-2">
+                            {destinationLabel(href)}
+                          </Link>
+                        ))}
+                      </td>
+                      <td className="px-4 py-3">
+                        {task.reachedFrom.map((r) => {
+                          const poster = posters.find((p) => p.slug === r.poster)!;
+                          const extra = poster.additional?.find((a) => a.id === r.activity);
+                          const heading = extra?.heading ?? poster.activities.find((a) => a.id === r.activity)!.heading;
+                          return (
+                            <Link
+                              key={`${r.poster}#${r.activity}`}
+                              href={`/posters/${r.poster}#${r.activity}`}
+                              className="block text-steel underline underline-offset-2"
+                            >
+                              Poster {poster.number} · {heading}
+                              {extra ? " (additional)" : ""}
+                            </Link>
+                          );
+                        })}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

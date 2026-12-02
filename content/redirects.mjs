@@ -31,6 +31,7 @@ const LIVE_PATHS = new Set([
   "/contributors",
   "/checklist",
   "/procedures",
+  "/posters",
   ...PROCEDURE_SLUGS.map((s) => `/procedures/${s}`),
   "/ssi-definitions",
   "/ssi-definitions/core",
@@ -75,6 +76,11 @@ const sectionRedirects = [
   { source: "/resources", destination: "/ssi-definitions", permanent: true },
   { source: "/resources/glossary", destination: "/ssi-definitions/core", permanent: true },
   { source: "/resources/references", destination: "/ssi-definitions", permanent: true },
+  // Retired in the simplification: its twelve tasks are reached from the poster
+  // pages (content/instructions.ts records where). Old /instructions#<task>
+  // links land at the top of /posters: the fragment is carried over but the
+  // activities live on the individual poster pages.
+  { source: "/instructions", destination: "/posters", permanent: true },
   // May return once the Mosaic publication is confirmed.
   { source: "/mosaic", destination: "/about", permanent: false },
 ];
