@@ -447,4 +447,5 @@ Run against the production build (`next build`, then `next start`), with fresh s
 8. **vetssi.org is attached to the preview site.** Deployment used the existing preview workflow (Netlify site `vetssi-website-v3`). The Netlify output names `https://vetssi.org` as that site's production URL.
    - On 2 December 2026, vetssi.org resolved to Netlify. Over HTTP it served this preview, with `X-Robots-Tag: noindex, nofollow`. HTTPS failed because no certificate was in place.
    - `DOMAIN_MIGRATION.md` describes vetssi.org as the planned canonical domain, "prepared, NOT activated".
-   - No domain or DNS settings were changed in this work. The owner should confirm whether vetssi.org should be attached to the preview site.
+   - No domain or DNS settings were changed in this work.
+   - **Confirmed by the owner (2 December 2026):** vetssi.org should be attached to the preview site. An HTTPS certificate is still to be provisioned.

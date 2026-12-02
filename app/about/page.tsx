@@ -1,13 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { protocols, practiceCount } from "@/content/protocols";
-import { references } from "@/content/references";
 import {
   Breadcrumbs,
   Container,
   SectionHeading,
-  EvidenceBadge,
-  evidenceLabels,
 } from "@/components/v2/ui";
 
 export const metadata: Metadata = {
@@ -23,10 +20,6 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
-  const unverifiedCount = references.filter(
-    (r) => r.status === "unverified",
-  ).length;
-
   return (
     <>
       <section className="bg-white border-b border-warm-gray">
@@ -130,60 +123,6 @@ export default function AboutPage() {
                 hospital has written down and what actually happens. That gap is
                 usually larger than expected, and closing it tends to matter
                 more than adopting anything new.
-              </p>
-            </div>
-          </section>
-
-          <section>
-            <SectionHeading
-              eyebrow="Evidence"
-              title="How evidence is communicated"
-              as="h2"
-            />
-            <div className="space-y-4 leading-relaxed">
-              <p>
-                Much of what is done to prevent surgical site infection in
-                veterinary surgery has never been tested against infection
-                outcomes in veterinary patients. Treating all of it as equally
-                well established would be misleading, and so would omitting
-                everything that has not been proven.
-              </p>
-              <p>
-                So each protocol and each practice carries an explicit
-                classification:
-              </p>
-              <ul className="space-y-2 my-6">
-                {(["stronger", "moderate", "limited", "consensus"] as const).map(
-                  (level) => (
-                    <li key={level} className="flex items-center gap-3">
-                      <EvidenceBadge level={level} short />
-                      <span className="text-sm text-text-muted">
-                        {evidenceLabels[level]}
-                      </span>
-                    </li>
-                  ),
-                )}
-              </ul>
-              <p>
-                Where evidence points against a common practice, the site says
-                so. Where a recommendation rests on reasoning and consensus
-                rather than on data, it says that too. Limitations are stated on
-                every protocol rather than collected out of sight.
-              </p>
-              <p>
-                References are handled the same way. Of the{" "}
-                {references.length} sources in the{" "}
-                <Link
-                  href="/resources/references"
-                  className="text-steel underline underline-offset-2"
-                >
-                  reference library
-                </Link>
-                , {unverifiedCount} are marked <em>pending verification</em>
-                &nbsp;&mdash; carried forward from the previous version of this
-                site and not yet checked against source. That status is shown on
-                the protocol pages as well, rather than presented as settled
-                support.
               </p>
             </div>
           </section>
