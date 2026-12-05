@@ -43,7 +43,7 @@ Sterile saline irrigation removes debris and maintains hydration. Adjunctive ant
 ### Stage 3 — Perform final lavage
 
 - Irrigate the surgical site with sterile saline to remove residual debris.
-- Apply adjunctive antiseptic lavage before suturing according to the approved closure protocol.
+- Apply adjunctive antiseptic lavage before suturing.
 - Follow the selected formulation’s validated concentration, volume and contact time.
 - Ensure adequate contact with the intended tissue and implant surfaces.
 - Complete the required sterile saline rinse or removal according to the formulation’s instructions.
