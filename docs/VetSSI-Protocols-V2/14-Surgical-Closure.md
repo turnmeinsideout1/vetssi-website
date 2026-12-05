@@ -42,11 +42,12 @@ Sterile saline irrigation removes debris and maintains hydration. Adjunctive ant
 
 ### Stage 3 — Perform final lavage
 
-- Use sterile saline as the mechanical irrigation component.
-- Where the approved closure plan includes adjunctive antiseptic lavage, apply it before suturing using the selected formulation’s validated concentration, volume and contact time.
-- Ensure intended surfaces are exposed to the solution; avoid incompatible tissues or materials.
-- Complete any required sterile saline rinse or removal according to formulation instructions.
-- Do not routinely add antibiotics to irrigation fluid or mix antiseptics without validated compatibility.
+- Irrigate the surgical site with sterile saline to remove residual debris.
+- Apply adjunctive antiseptic lavage before suturing according to the approved closure protocol.
+- Follow the selected formulation’s validated concentration, volume and contact time.
+- Ensure adequate contact with the intended tissue and implant surfaces, avoiding incompatible tissues and materials.
+- Complete the required sterile saline rinse or removal according to the formulation’s instructions.
+- Avoid the routine addition of antibiotics to irrigation solutions.
 
 ### Stage 4 — Close and protect
 
